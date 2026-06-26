@@ -30,7 +30,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
-       arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'simulation_singular.rviz')],
+       arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 

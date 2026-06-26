@@ -33,6 +33,7 @@
             </attenuation>
             <direction>-0.5 0.1 -0.9</direction>
         </light>
+
         <scene>
             <ambient>1 1 1 1</ambient>
             <background>0.8 0.8 0.8 1</background>
@@ -42,18 +43,11 @@
 
         <model name="cappadocia">
           <pose>0 0 0 0 0 0</pose>
-          <static>true</static>
+          <static>1</static>
           <include merge="true">
             <uri>package://cappa_gz/models/cappadocia</uri>
           </include>
         </model>
-
-        <include>
-          <uri>file://robot_husky.sdf</uri>
-          <name>husky</name>
-          <pose>0 0 0 0 0 0</pose>
-          <!--pose>93.03 -58.29 54.0 0.0 0.0 3.14</pose -->
-        </include>
 
         <gravity>0 0 -9.8</gravity>
         <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>

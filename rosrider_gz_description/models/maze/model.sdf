@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
   <model name="maze">
-    <static>true</static>
+    <static>1</static>
     <pose>-10 -10 0.0 0 0 0</pose>
     <link name="maze_link">
       <collision name="maze_collision">

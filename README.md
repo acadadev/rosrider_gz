@@ -16,8 +16,6 @@ mkdir -p ~/rosrider_ws/src
 cd ~/rosrider_ws/src
 git clone https://github.com/acadadev/rosrider
 git clone https://github.com/acadadev/rosrider_gz
-git clone https://github.com/acadadev/subt_gz
-git clone https://github.com/acadadev/cappa_gz
 cd ..
 colcon build
 source install/setup.bash
@@ -84,27 +82,6 @@ ros2 launch rosrider_gz_bringup world_willow_ekf.launch.py launch_rviz:=True
 ```
 
 ![Navigating Willow WWorld with EKF](https://docs.acada.dev/rosrider_doc/images/rosrider/nav_local_global_map.png)
-
-
-### 🌕 Moon Simulation with Explorer R2
-
-Experience a simulation of a **Moon environment** featuring the **Explorer R2 Robot**. 🚀
-
-```
-ros2 launch rosrider_gz_bringup world_moon.launch.py launch_rviz:=True
-```
-
-![Gazebo Simulation Moon Rover](https://docs.acada.dev/rosrider_doc/images/rosrider/gazebo_moon_simulation.png)
-
-### ⛰️ Cappadocia Simulation with Husky
-
-Explore a **Cappadocia-themed world** with the **Husky Robot**.
-
-```
-ros2 launch rosrider_gz_bringup world_cappa.launch.py launch_rviz:=True
-```
-
-![Gazebo Simulation Cappadocia](https://docs.acada.dev/rosrider_doc/images/rosrider/gazebo_cappa_simulation.png)
 
 ### 📖 Documentation
 

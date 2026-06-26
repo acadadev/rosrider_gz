@@ -3,15 +3,17 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler
 from launch.conditions import IfCondition, UnlessCondition
+from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 
 from launch_ros.actions import Node
 
 def generate_launch_description():
+
+    ROBOT_MODEL = os.environ['ROBOT_MODEL']
 
     pkg_project_bringup = get_package_share_directory('rosrider_gz_bringup')
     pkg_project_gazebo = get_package_share_directory('rosrider_gz_gazebo')
@@ -20,15 +22,17 @@ def generate_launch_description():
 
     use_ukf = LaunchConfiguration('use_ukf', default='false')
 
-    urdf_file  =  os.path.join(pkg_project_description, 'urdf', 'next.urdf')
+    urdf_file = os.path.join(pkg_project_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
         robot_description = infp.read()
+
+    robot_sdf_path = os.path.join(pkg_project_gazebo, 'worlds', f'robot_{ROBOT_MODEL}.sdf')
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
-            launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_project_gazebo, "worlds", "world_willow.sdf")}'
+        launch_arguments={
+            'gz_args': f'-r {os.path.join(pkg_project_gazebo, "worlds", "world_willow.sdf")}'
         }.items(),
     )
 
@@ -38,7 +42,7 @@ def generate_launch_description():
         name='robot_state_publisher',
         output='both',
         parameters=[
-            {'use_sim_time': True },
+            {'use_sim_time': True},
             {'robot_description': robot_description},
             {'frame_prefix': ''}
         ]
@@ -47,7 +51,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
-       arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'simulation_singular.rviz')],
+       arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -55,7 +59,7 @@ def generate_launch_description():
         package='ros_gz_bridge',
         executable='parameter_bridge',
         parameters=[{
-            'config_file': os.path.join(pkg_project_bringup, 'bridge', 'next_gz_singular_ekf_bridge.yaml'),
+            'config_file': os.path.join(pkg_project_bringup, 'bridge', f'{ROBOT_MODEL}_gz_ekf_bridge.yaml'),
             'qos_overrides./tf_static.publisher.durability': 'transient_local'
         }],
         output='screen'
@@ -67,9 +71,9 @@ def generate_launch_description():
         name='ukf_filter_node',
         output='screen',
         parameters=[
-                    {os.path.join(pkg_project_bringup, 'config', 'ukf_gazebo.yaml')},
-                    {'use_sim_time': True }
-                   ],
+            os.path.join(pkg_project_bringup, 'config', 'ukf_gazebo.yaml'),
+            {'use_sim_time': True}
+        ],
         condition=IfCondition(use_ukf)
     )
 
@@ -79,17 +83,36 @@ def generate_launch_description():
         name='ekf_filter_node',
         output='screen',
         parameters=[
-                    {os.path.join(pkg_project_bringup, 'config', 'ekf_gazebo.yaml')},
-                    {'use_sim_time': True }
-                   ],
+            os.path.join(pkg_project_bringup, 'config', 'ekf_gazebo.yaml'),
+            {'use_sim_time': True}
+        ],
         condition=UnlessCondition(use_ukf)
     )
 
+    spawn_robot_cmd = ExecuteProcess(
+        cmd=[
+            'gz', 'service', '-s', '/world/default/create',
+            '--reqtype', 'gz.msgs.EntityFactory',
+            '--reptype', 'gz.msgs.Boolean',
+            '--timeout', '5000',
+            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: -2, y: -6, z: 0.01}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
+        ],
+        output='screen'
+    )
+
+    spawn_robot_after_bridge = RegisterEventHandler(
+        event_handler=OnProcessStart(
+            target_action=bridge,
+            on_start=[spawn_robot_cmd],
+        )
+    )
+
     return LaunchDescription([
-        gz_sim,
         DeclareLaunchArgument('launch_rviz', default_value='true', description='Open RVIZ'),
         DeclareLaunchArgument('use_ukf', default_value='false', description='Use UKF instead of EKF'),
+        gz_sim,
         bridge,
+        spawn_robot_after_bridge,
         ukf_node,
         ekf_node,
         robot_state_publisher,
