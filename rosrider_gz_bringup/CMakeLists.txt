@@ -35,12 +35,7 @@ install(PROGRAMS
 )
 
 install(PROGRAMS
-  scripts/apriltag_navigation.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(PROGRAMS
-  scripts/grid_navigation_node.py
+  scripts/apriltag_waypoints.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

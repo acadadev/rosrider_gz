@@ -7,6 +7,7 @@ import copy
 
 class FixPMatrixNode(Node):
     def __init__(self):
+
         super().__init__('fix_p_matrix')
         self.get_logger().info("Starting Unified Gazebo Fisheye Camera Correction Node (Dual-Channel)")
 
@@ -34,9 +35,9 @@ class FixPMatrixNode(Node):
 
     def listener_callback(self, msg):
         # Base zoom factor used to prevent image_proc from cropping the 160-deg FOV edges
-        f_rectified = 110.0
+        f_rectified = 160.0 # TODO: dont forget to unroll
 
-        # --- 1. CHANNEL A: FISHEYE PARAMETERS FOR IMAGE_PROC ---
+        # CHANNEL A: FISHEYE PARAMETERS FOR IMAGE_PROC
         # We must use a deepcopy so modifying the second message won't corrupt this one
         raw_msg = copy.deepcopy(msg)
 
@@ -60,7 +61,7 @@ class FixPMatrixNode(Node):
 
         self.raw_publisher.publish(raw_msg)
 
-        # --- 2. CHANNEL B: VIRTUAL PINHOLE PARAMETERS FOR APRILTAG ---
+        # CHANNEL B: VIRTUAL PINHOLE PARAMETERS FOR APRILTAG
         rect_msg = copy.deepcopy(msg)
 
         rect_msg.distortion_model = "plumb_bob"

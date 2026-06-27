@@ -31,3 +31,17 @@
   ros_type_name: "sensor_msgs/msg/Imu"
   gz_type_name: "gz.msgs.IMU"
   direction: GZ_TO_ROS
+
+# Camera Image Stream
+- ros_topic_name: "/camera/image_raw"
+  gz_topic_name: "/model/duckiebot/camera/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+# Camera Calibration Info
+- ros_topic_name: "/camera/camera_info_gz"
+  gz_topic_name: "/model/duckiebot/camera/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS

@@ -33,6 +33,12 @@
 
 # notice: we do not use /tf_static as all tf data will be published by robot_state_publisher
 
+- ros_topic_name: "/imu/data"
+  gz_topic_name: "/imu"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
 # Camera Image Stream
 - ros_topic_name: "/camera/image_raw"
   gz_topic_name: "/model/duckiebot/camera/image_raw"

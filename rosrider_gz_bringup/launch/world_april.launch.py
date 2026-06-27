@@ -21,7 +21,6 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     pkg_rosrider_image = get_package_share_directory('rosrider_image')
 
-
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
         robot_description = infp.read()
@@ -151,10 +150,10 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_navigation = Node(
+    apriltag_waypoints = Node(
         package='rosrider_gz_bringup',
-        executable='apriltag_navigation.py',
-        name='apriltag_navigation',
+        executable='apriltag_waypoints.py',
+        name='apriltag_waypoints',
         parameters=[
             {'use_sim_time': True},
         ],
@@ -173,6 +172,6 @@ def generate_launch_description():
         apriltag_node,
         apriltag_overlay,
         apriltag_localization,
-        apriltag_navigation,
+        apriltag_waypoints,
         rviz
     ])
