@@ -7,7 +7,6 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Exec
 from launch.conditions import IfCondition, UnlessCondition
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 
 from launch_ros.actions import Node
@@ -52,7 +51,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
         launch_arguments={
-            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
+            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_april.sdf')}'
         }.items(),
     )
 
@@ -92,14 +91,15 @@ def generate_launch_description():
         parameters=[
             {'use_sim_time': True},
             {'robot_description': robot_description},
-            {'frame_prefix': ''}
+            {'frame_prefix': ''},
+            {'publish_frequency': 20.0}
         ]
     )
 
     rviz = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'config', 'april_localization_ekf.rviz'), '--fullscreen'],
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf.rviz'), '--fullscreen'],
         condition=IfCondition(launch_rviz)
     )
 
@@ -211,7 +211,8 @@ def generate_launch_description():
         name='apriltag_navigation',
         parameters=[
             {'use_sim_time': True},
-            {'odom_topic': '/odometry/filtered'}
+            {'odom_topic': '/odometry/filtered'},
+            {'optical_routing': False}
         ],
         output='screen'
     )

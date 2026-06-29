@@ -12,7 +12,7 @@
   direction: GZ_TO_ROS
 
 # notice: we obtain /odom from diff drive encoder in simulation
-- ros_topic_name: "/odom"
+- ros_topic_name: "/odom_gz"
   gz_topic_name: "/model/caretta/encoder_odometry"
   ros_type_name: "nav_msgs/msg/Odometry"
   gz_type_name: "gz.msgs.Odometry"

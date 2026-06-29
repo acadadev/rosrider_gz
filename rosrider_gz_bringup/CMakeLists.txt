@@ -24,6 +24,12 @@ install(
   DESTINATION share/${PROJECT_NAME}/bridge
 )
 
+install(
+  DIRECTORY
+    rviz/
+  DESTINATION share/${PROJECT_NAME}/rviz
+)
+
 install(PROGRAMS
   scripts/fix_p_matrix.py
   DESTINATION lib/${PROJECT_NAME}

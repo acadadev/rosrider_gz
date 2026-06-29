@@ -15,22 +15,22 @@ def generate_launch_description():
 
     ROBOT_MODEL = os.environ['ROBOT_MODEL']
 
-    pkg_project_bringup = get_package_share_directory('rosrider_gz_bringup')
-    pkg_project_gazebo = get_package_share_directory('rosrider_gz_gazebo')
-    pkg_project_description = get_package_share_directory('rosrider_description')
+    pkg_rosrider_gz_bringup = get_package_share_directory('rosrider_gz_bringup')
+    pkg_rosrider_gz_gazebo = get_package_share_directory('rosrider_gz_gazebo')
+    pkg_rosrider_description = get_package_share_directory('rosrider_description')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    urdf_file = os.path.join(pkg_project_description, 'urdf', f'{ROBOT_MODEL}.urdf')
+    urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
         robot_description = infp.read()
 
-    robot_sdf_path = os.path.join(pkg_project_gazebo, 'worlds', f'robot_{ROBOT_MODEL}.sdf')
+    robot_sdf_path = os.path.join(pkg_rosrider_gz_gazebo, 'worlds', f'robot_{ROBOT_MODEL}.sdf')
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
         launch_arguments={
-            'gz_args': f'-r {os.path.join(pkg_project_gazebo, "worlds", "world_willow.sdf")}'
+            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
         }.items(),
     )
 
@@ -49,7 +49,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
-       arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'simulation.rviz')],
+       arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -57,7 +57,7 @@ def generate_launch_description():
         package='ros_gz_bridge',
         executable='parameter_bridge',
         parameters=[{
-            'config_file': os.path.join(pkg_project_bringup, 'bridge', f'{ROBOT_MODEL}_gz_bridge.yaml'),
+            'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_bridge.yaml'),
             'qos_overrides./tf_static.publisher.durability': 'transient_local'
         }],
         output='screen'

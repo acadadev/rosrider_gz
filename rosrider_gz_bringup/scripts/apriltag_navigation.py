@@ -21,7 +21,7 @@ class AbsoluteWaypointExecutor(Node):
 
         self.current_step_index = 0
         self.mission_complete = False
-        self.hybrid_routing = True
+        self.optical_routing = self.declare_parameter('optical_routing', False).value
 
         self.odom_topic = self.declare_parameter('odom_topic', '/odom').value
         self.cmd_vel_pub = self.create_publisher(Twist, '/cmd_vel', 10)
@@ -49,6 +49,7 @@ class AbsoluteWaypointExecutor(Node):
             ['POINT', 0.0, 0.0],
             ['HEADING', 0.0]
         ]
+
         self.sequence = [
             ['POINT', 3.5, -0.125],
             ['HEADING', -90.0],
@@ -170,8 +171,8 @@ class AbsoluteWaypointExecutor(Node):
         current_step = self.sequence[self.current_step_index]
         step_type = current_step[0]
 
-        if self.hybrid_routing:
-            # HYBRID ROUTING
+        if self.optical_routing:
+            # HYBRID
             if step_type == 'HEADING':
                 self.current_x = self.odom_x
                 self.current_y = self.odom_y

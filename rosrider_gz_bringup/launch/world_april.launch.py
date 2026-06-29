@@ -71,14 +71,15 @@ def generate_launch_description():
         parameters=[
             {'use_sim_time': True},
             {'robot_description': robot_description},
-            {'frame_prefix': ''}
+            {'frame_prefix': ''},
+            {'publish_frequency': 20.0}
         ]
     )
 
     rviz = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'config', 'april_localization.rviz')],
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization.rviz')],
         condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -150,12 +151,14 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_waypoints = Node(
+    apriltag_navigation = Node(
         package='rosrider_gz_bringup',
-        executable='apriltag_waypoints.py',
-        name='apriltag_waypoints',
+        executable='apriltag_navigation.py',
+        name='apriltag_navigation',
         parameters=[
             {'use_sim_time': True},
+            {'odom_topic': '/odom'},
+            {'optical_routing': True}
         ],
         output='screen'
     )
@@ -172,6 +175,6 @@ def generate_launch_description():
         apriltag_node,
         apriltag_overlay,
         apriltag_localization,
-        apriltag_waypoints,
+        apriltag_navigation,
         rviz
     ])

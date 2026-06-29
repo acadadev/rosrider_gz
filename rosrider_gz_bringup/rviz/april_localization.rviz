@@ -7,9 +7,6 @@ Panels:
         - /Odometry1/Covariance1
         - /TF1/Frames1
         - /TF1/Tree1
-        - /OdometryFiltered1/Covariance1
-        - /OdometryFiltered1/Covariance1/Position1
-        - /OdometryFiltered1/Covariance1/Orientation1
         - /PoseWithCovariance1/Covariance1/Orientation1
       Splitter Ratio: 0.5193548202514648
     Tree Height: 1100
@@ -462,45 +459,6 @@ Visualization Manager:
               wheel_right_link:
                 {}
       Update Interval: 0
-      Value: true
-    - Angle Tolerance: 0.10000000149011612
-      Class: rviz_default_plugins/Odometry
-      Covariance:
-        Orientation:
-          Alpha: 0.019999999552965164
-          Color: 255; 255; 127
-          Color Style: Unique
-          Frame: Local
-          Offset: 1
-          Scale: 1
-          Value: true
-        Position:
-          Alpha: 0.019999999552965164
-          Color: 204; 51; 204
-          Scale: 1
-          Value: true
-        Value: true
-      Enabled: true
-      Keep: 2048
-      Name: OdometryFiltered
-      Position Tolerance: 0.10000000149011612
-      Shape:
-        Alpha: 1
-        Axes Length: 1
-        Axes Radius: 0.10000000149011612
-        Color: 0; 255; 0
-        Head Length: 0.006000000052154064
-        Head Radius: 0.004999999888241291
-        Shaft Length: 0.02500000037252903
-        Shaft Radius: 0.0024999999441206455
-        Value: Arrow
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        Filter size: 10
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /odometry/filtered
       Value: true
     - Alpha: 1
       Axes Length: 1
