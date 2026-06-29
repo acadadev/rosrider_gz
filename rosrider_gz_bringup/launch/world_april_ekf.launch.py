@@ -3,11 +3,12 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler, LogInfo
 from launch.conditions import IfCondition, UnlessCondition
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 
 from launch_ros.actions import Node
 
@@ -21,7 +22,25 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     pkg_rosrider_image = get_package_share_directory('rosrider_image')
 
-    use_ukf = LaunchConfiguration('use_ukf', default='false')
+    launch_rviz = LaunchConfiguration('launch_rviz')
+    use_ukf = LaunchConfiguration('use_ukf')
+
+    imu = LaunchConfiguration('imu')
+    optical = LaunchConfiguration('optical')
+
+    full_config_path = PythonExpression([
+        f"'{pkg_rosrider_gz_bringup}/config/' + ",
+        "('ukf_' if '", use_ukf, "' == 'true' else 'ekf_') + ",
+        "'gazebo_odom_' + ",
+        "'_'.join(filter(None, [",
+        "    'imu' if '", imu, "' == 'true' else '',",
+        "    'optical' if ('", optical, "' == 'true' or ('", imu, "' != 'true' and '", optical, "' != 'true')) else ''",
+        "])) + '.yaml'"
+    ])
+
+    print_path_action = LogInfo(
+        msg=['robot_localization config file path is: ', full_config_path]
+    )
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
@@ -80,8 +99,8 @@ def generate_launch_description():
     rviz = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'config', 'april_localization.rviz')],
-        condition=IfCondition(LaunchConfiguration('launch_rviz'))
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'config', 'april_localization_ekf.rviz'), '--fullscreen'],
+        condition=IfCondition(launch_rviz)
     )
 
     static_transform_publisher = Node(
@@ -98,7 +117,7 @@ def generate_launch_description():
         name='ukf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo.yaml'),
+            full_config_path,
             {'use_sim_time': True}
         ],
         condition=IfCondition(use_ukf)
@@ -110,7 +129,7 @@ def generate_launch_description():
         name='ekf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo.yaml'),
+            full_config_path,
             {'use_sim_time': True}
         ],
         condition=UnlessCondition(use_ukf)
@@ -120,6 +139,16 @@ def generate_launch_description():
         package='rosrider_gz_bringup',
         executable='fix_p_matrix.py',
         name='fix_p_matrix',
+        output='screen',
+        parameters=[
+            {'use_sim_time': True},
+        ]
+    )
+
+    covariance_injector = Node(
+        package='rosrider_gz_bringup',
+        executable='odom_covariance_injector.py',
+        name='odom_covariance_injector',
         output='screen',
         parameters=[
             {'use_sim_time': True},
@@ -176,30 +205,36 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_waypoints = Node(
+    apriltag_navigation = Node(
         package='rosrider_gz_bringup',
-        executable='apriltag_waypoints.py',
-        name='apriltag_waypoints',
+        executable='apriltag_navigation.py',
+        name='apriltag_navigation',
         parameters=[
             {'use_sim_time': True},
+            {'odom_topic': '/odometry/filtered'}
         ],
         output='screen'
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument('launch_rviz', default_value='true', description='Open RVIZ'),
+        DeclareLaunchArgument('launch_rviz', default_value='true'),
+        DeclareLaunchArgument('use_ukf', default_value='false'),
+        DeclareLaunchArgument('imu', default_value='true'),
+        DeclareLaunchArgument('optical', default_value='true'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
-        ukf_node,
-        ekf_node,
+        covariance_injector,
         robot_state_publisher,
         static_transform_publisher,
         fix_p_matrix_node,
         rectify_node,
+        ukf_node,
+        ekf_node,
         apriltag_node,
         apriltag_overlay,
         apriltag_localization,
-        apriltag_waypoints,
-        rviz
+        apriltag_navigation,
+        rviz,
+        print_path_action
     ])

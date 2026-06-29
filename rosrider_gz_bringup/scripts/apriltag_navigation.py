@@ -1,22 +1,32 @@
 #!/usr/bin/env python3
 
+import os
 import rclpy
 from rclpy.node import Node
-from geometry_msgs.msg import Twist, PoseStamped
+from geometry_msgs.msg import Twist, PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 import math
 import time
-
+import subprocess
 
 class AbsoluteWaypointExecutor(Node):
 
     def __init__(self):
 
-        super().__init__('absolute_waypoint_executor')
+        super().__init__('odometry_waypoint_executor')
 
+        self.experiment_name = os.environ.get('EXPERIMENT_NAME', 'default')
+        self.planned_turns = int(os.environ.get('PLANNED_TURNS', 0))
+        self.completed_turns_count = 0
+
+        self.current_step_index = 0
+        self.mission_complete = False
+        self.hybrid_routing = True
+
+        self.odom_topic = self.declare_parameter('odom_topic', '/odom').value
         self.cmd_vel_pub = self.create_publisher(Twist, '/cmd_vel', 10)
-        self.odom_sub = self.create_subscription(Odometry, '/odometry/filtered', self.odom_callback, 10)
-        self.pose_sub = self.create_subscription(PoseStamped, '/robot_pose_leveled', self.pose_callback, 10)
+        self.odom_sub = self.create_subscription(Odometry, self.odom_topic, self.odom_callback, 10)
+        self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/robot_pose_leveled', self.pose_callback, 10)
 
         self.dt = self.declare_parameter('dt', 0.05).value
         self.control_timer = self.create_timer(self.dt, self.control_loop)
@@ -39,7 +49,6 @@ class AbsoluteWaypointExecutor(Node):
             ['POINT', 0.0, 0.0],
             ['HEADING', 0.0]
         ]
-
         self.sequence = [
             ['POINT', 3.5, -0.125],
             ['HEADING', -90.0],
@@ -50,8 +59,6 @@ class AbsoluteWaypointExecutor(Node):
             ['POINT', 0.25, -0.125],
             ['HEADING', 0.0]
         ]
-        self.current_step_index = 0
-        self.mission_complete = False
 
         # System & Safety Parameters
         self.optical_timeout_sec = self.declare_parameter('optical_timeout_sec', 2.0).value
@@ -68,7 +75,7 @@ class AbsoluteWaypointExecutor(Node):
         self.linear_min = self.declare_parameter('linear_min', 0.05).value
         self.linear_max = self.declare_parameter('linear_max', 0.3).value
         self.linear_accel = self.declare_parameter('linear_accel', 0.05).value
-        self.linear_decel = self.declare_parameter('linear_decel', 0.2).value
+        self.linear_decel = self.declare_parameter('linear_decel', 0.1).value
         self.linear_xy_tolerance = self.declare_parameter('linear_xy_tolerance', 0.1).value
         self.linear_heading_gain = self.declare_parameter('linear_heading_gain', 3.6).value
         self.linear_max_angular_correction = self.declare_parameter('linear_max_angular_correction', 0.392).value
@@ -124,9 +131,9 @@ class AbsoluteWaypointExecutor(Node):
         self.last_optical_pose_time = self.get_clock().now()
 
         # Update apriltags tracking data
-        self.optical_x = msg.pose.position.x
-        self.optical_y = msg.pose.position.y
-        self.optical_yaw = self.quaternion_to_yaw(msg.pose.orientation)
+        self.optical_x = msg.pose.pose.position.x
+        self.optical_y = msg.pose.pose.position.y
+        self.optical_yaw = self.quaternion_to_yaw(msg.pose.pose.orientation)
 
         if self.in_recovery:
             self.get_logger().info("Optical lock restored!")
@@ -163,15 +170,21 @@ class AbsoluteWaypointExecutor(Node):
         current_step = self.sequence[self.current_step_index]
         step_type = current_step[0]
 
-        # HYBRID ROUTING
-        if step_type == 'HEADING':
+        if self.hybrid_routing:
+            # HYBRID ROUTING
+            if step_type == 'HEADING':
+                self.current_x = self.odom_x
+                self.current_y = self.odom_y
+                self.current_yaw = self.odom_yaw
+            elif step_type == 'POINT':
+                self.current_x = self.optical_x
+                self.current_y = self.optical_y
+                self.current_yaw = self.optical_yaw
+        else:
             self.current_x = self.odom_x
             self.current_y = self.odom_y
             self.current_yaw = self.odom_yaw
-        elif step_type == 'POINT':
-            self.current_x = self.optical_x
-            self.current_y = self.optical_y
-            self.current_yaw = self.optical_yaw
+
 
         if self.current_yaw is None:
             return
@@ -228,8 +241,30 @@ class AbsoluteWaypointExecutor(Node):
             turn_sign = 1.0 if current_error >= 0 else -1.0
 
             if remaining_distance < self.turn_tolerance:
+
                 self.get_logger().info(f"Finished Heading Turn | Final Heading: {math.degrees(self.current_yaw):.2f}°")
-                self.advance_sequence()
+                self.completed_turns_count += 1
+
+                if self.planned_turns > 0 and self.completed_turns_count >= self.planned_turns:
+                    self.get_logger().info("Mission Complete: Turns reached. Halting.")
+                    self.mission_complete = True
+                    self.stop_robot()
+                    timestamp = time.strftime("%Y%m%d_%H%M%S")
+                    output_file_path = f"/home/ros/april_simulations/{self.experiment_name}_{timestamp}.png"
+                    try:
+                        subprocess.run(['scrot', '-a', '1920,0,2560,1440', output_file_path], check=True)
+                        self.get_logger().info("Screenshot captured successfully.")
+                    except Exception as e:
+                        self.get_logger().error(f"Failed to take screenshot: {e}")
+
+                    os.system("killall -9 rviz2 gzserver gzclient ruby static_transform_publisher robot_state_publisher 2>/dev/null")
+                    os.system("pkill -9 -f ros2")
+                    os.system("pkill -9 -f launch")
+                    os.system("killall -9 python3 rclpy 2>/dev/null")
+                    os.system("ros2 daemon stop 2>/dev/null")
+                    os._exit(0)
+                else:
+                    self.advance_sequence()
                 return
 
             stage_angle = self.initial_heading_error / 3.0

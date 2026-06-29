@@ -229,7 +229,7 @@
       <pose>0 0 0 0 0 0</pose>
     </joint>
     <link name="wheel_castor_link">
-      <pose>-0.095 0 0.01 0 0 0</pose>
+      <pose>-0.09185 0 0.01 0 0 0</pose>
       <inertial>
         <mass>0.01</mass>
         <inertia>
@@ -309,7 +309,6 @@
           <izz>2.08333333333333e-06</izz>
         </inertia>
       </inertial>
-
       <collision name="imu_link_collision">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -319,7 +318,6 @@
           </mesh>
         </geometry>
       </collision>
-
       <visual name="imu_link_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -329,16 +327,124 @@
           </mesh>
         </geometry>
       </visual>
-
       <sensor name="imu_sensor" type="imu">
         <always_on>1</always_on>
         <update_rate>20</update_rate>
         <visualize>true</visualize>
         <topic>/imu</topic>
         <gz_frame_id>imu_link</gz_frame_id>
+        <!--
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.005</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.00002</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.005</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.00002</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.005</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.00002</bias_stddev>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.1</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.002</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.1</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.002</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.1</stddev>
+                <bias_mean>0.0</bias_mean>
+                <bias_stddev>0.002</bias_stddev>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
+        -->
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
       </sensor>
       <gravity>1</gravity>
-
     </link>
 
     <joint name="camera_joint" type="fixed">

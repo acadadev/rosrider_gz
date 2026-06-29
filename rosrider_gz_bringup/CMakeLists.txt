@@ -35,7 +35,12 @@ install(PROGRAMS
 )
 
 install(PROGRAMS
-  scripts/apriltag_waypoints.py
+  scripts/apriltag_navigation.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  scripts/odom_covariance_injector.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

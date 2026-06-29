@@ -71,7 +71,7 @@ def generate_launch_description():
         name='ukf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_project_bringup, 'config', 'ukf_gazebo.yaml'),
+            os.path.join(pkg_project_bringup, 'config', 'ukf_gazebo_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
         condition=IfCondition(use_ukf)
@@ -83,7 +83,7 @@ def generate_launch_description():
         name='ekf_filter_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_project_bringup, 'config', 'ekf_gazebo.yaml'),
+            os.path.join(pkg_project_bringup, 'config', 'ekf_gazebo_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
         condition=UnlessCondition(use_ukf)
