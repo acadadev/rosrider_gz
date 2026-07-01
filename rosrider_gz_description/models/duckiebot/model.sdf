@@ -27,7 +27,7 @@
     <link name="base_link">
       <pose>0 0 0.03425 0 0 0</pose>
       <inertial>
-        <pose>-0.02 0 0.02 0 0 0</pose>
+        <pose>-0.03 0 0.02 0 0 0</pose>
         <mass>1.0</mass>
         <inertia>
           <ixx>0.00104</ixx>
@@ -377,9 +377,9 @@
     <joint name="camera_joint" type="fixed">
       <parent>base_link</parent>
       <child>camera_optical_frame</child>
-      <pose>0.05935 0.0 0.11115 -1.87 0 -1.57</pose>
     </joint>
     <link name="camera_optical_frame">
+      <pose>0.05935 0.0 0.11115 -1.870796 0 -1.570796</pose>
       <inertial>
         <mass>1e-6</mass>
         <inertia>
@@ -392,7 +392,7 @@
         </inertia>
       </inertial>
       <sensor type="wideanglecamera" name="robot_camera">
-        <pose>0.05935 0.0 0.11115 0 0.3 0</pose>
+        <pose>0 0 0 1.570796 -1.570796 0.0</pose>
         <update_rate>10.0</update_rate>
         <topic>model/duckiebot/camera/image_raw</topic>
         <camera name="camera">
@@ -410,13 +410,13 @@
           <lens>
             <type>equidistant</type>
             <scale_to_hfov>true</scale_to_hfov>
-            <cutoff_angle>1.5708</cutoff_angle>
+            <cutoff_angle>1.570796</cutoff_angle>
             <env_texture_size>512</env_texture_size>
           </lens>
         </camera>
       </sensor>
       <visual name="camera_optical_frame_visual">
-        <pose>0.05935 0.0 0.11115 -1.87 0 -1.57</pose>
+        <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
             <uri>meshes/cam_stand_optical.dae</uri>
