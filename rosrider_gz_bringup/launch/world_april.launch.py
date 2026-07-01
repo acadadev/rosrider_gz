@@ -30,9 +30,9 @@ def generate_launch_description():
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
-        launch_arguments={
-            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
-        }.items(),
+            launch_arguments={
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
+            }.items(),
     )
 
     bridge = Node(
@@ -156,9 +156,8 @@ def generate_launch_description():
         executable='apriltag_navigation.py',
         name='apriltag_navigation',
         parameters=[
-            {'use_sim_time': True},
-            {'odom_topic': '/odom'},
-            {'optical_routing': True}
+            {'optical_routing': True},
+            {'use_sim_time': True}
         ],
         output='screen'
     )

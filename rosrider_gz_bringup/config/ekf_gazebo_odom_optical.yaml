@@ -1,4 +1,4 @@
-ekf_filter_node:
+ekf_local_node:
     ros__parameters:
         frequency: 20.0
         sensor_timeout: 0.1
@@ -28,7 +28,7 @@ ekf_filter_node:
         odom0_queue_size: 3
         odom0_nodelay: false
         odom0_differential: false
-        odom0_relative: false
+        odom0_relative: true
 
         odom0_pose_rejection_threshold: 6.283185  # 2 PI
         odom0_twist_rejection_threshold: 4.712388 # 3/2 PI
@@ -44,11 +44,11 @@ ekf_filter_node:
                         false, false, false ]
 
         pose0_differential: false
-        pose0_relative: true
+        pose0_relative: false
         pose0_queue_size: 3
         pose0_pose_rejection_threshold: 2.0
 
-        use_control: true
+        use_control: true # TEST for non optical turn off
         stamped_control: false
         control_timeout: 0.1
         control_config: [ true, false, false, false, false, true ]

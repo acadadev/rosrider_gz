@@ -205,7 +205,7 @@ class AbsoluteWaypointExecutor(Node):
         if self.in_recovery:
             twist = Twist()
             if self.recovery_angle_turned >= (2.0 * math.pi):
-                self.get_logger().error("Recovery rotation finished but optical pose is still lost. Halting.")
+                # self.get_logger().error("Recovery rotation finished but optical pose is still lost. Halting.")
                 self.stop_robot()
                 return
 

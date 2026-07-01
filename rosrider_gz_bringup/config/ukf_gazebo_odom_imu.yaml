@@ -1,4 +1,4 @@
-ukf_filter_node:
+ukf_local_node:
     ros__parameters:
         frequency: 20.0
         sensor_timeout: 0.1
@@ -7,7 +7,7 @@ ukf_filter_node:
         transform_timeout: 0.0
         print_diagnostics: true
         debug: false
-        debug_out_file: /tmp/ekf_debug.txt
+        debug_out_file: /tmp/ukf_debug.txt
         permit_corrected_publication: true
         publish_acceleration: false
         publish_tf: true

@@ -44,6 +44,10 @@
         </geometry>
       </visual>
       <gravity>1</gravity>
+      <velocity_decay>
+        <linear>0.05</linear>
+        <angular>0.8</angular>
+      </velocity_decay>
       <kinematic>0</kinematic>
     </link>
 
@@ -56,6 +60,10 @@
           <lower>-1.79769e+308</lower>
           <upper>1.79769e+308</upper>
         </limit>
+        <dynamics>
+          <damping>0.05</damping>
+          <friction>0.01</friction>
+        </dynamics>
       </axis>
     </joint>
     <link name="wheel_left_link">
@@ -84,27 +92,28 @@
             <friction>
               <ode>
                 <mu>1.0</mu>
-                <mu2>8.0</mu2>
+                <mu2>1.0</mu2>
                 <fdir1>1 0 0</fdir1>
                 <slip1>0.0</slip1>
-                <slip2>0.0</slip2>
+                <slip2>0.005</slip2>
               </ode>
               <torsional>
-                <coefficient>8.0</coefficient>
+                <coefficient>0.01</coefficient>
+                <surface_radius>0.01</surface_radius>
               </torsional>
             </friction>
             <contact>
               <ode>
                 <soft_cfm>0</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>1e5</kp>
-                <kd>1000</kd>
+                <kp>5e5</kp>
+                <kd>5000</kd>
                 <max_vel>0.01</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
             </contact>
         </surface>
-        <max_contacts>32</max_contacts>
+        <max_contacts>4</max_contacts>
       </collision>
       <visual name="wheel_left_visual">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -125,9 +134,13 @@
       <axis>
         <xyz>0 1 0</xyz>
         <limit>
-            <lower>-1.79769e+308</lower>
-            <upper>1.79769e+308</upper>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
         </limit>
+        <dynamics>
+          <damping>0.05</damping>
+          <friction>0.01</friction>
+        </dynamics>
       </axis>
     </joint>
     <link name="wheel_right_link">
@@ -156,27 +169,28 @@
             <friction>
               <ode>
                 <mu>1.0</mu>
-                <mu2>8.0</mu2>
+                <mu2>1.0</mu2>
                 <fdir1>1 0 0</fdir1>
                 <slip1>0.0</slip1>
-                <slip2>0.0</slip2>
+                <slip2>0.005</slip2>
               </ode>
               <torsional>
-                <coefficient>8.0</coefficient>
+                <coefficient>0.01</coefficient>
+                <surface_radius>0.01</surface_radius>
               </torsional>
             </friction>
             <contact>
               <ode>
                 <soft_cfm>0</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>1e5</kp>
-                <kd>1000</kd>
+                <kp>5e5</kp>
+                <kd>5000</kd>
                 <max_vel>0.01</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
             </contact>
         </surface>
-        <max_contacts>32</max_contacts>
+        <max_contacts>4</max_contacts>
       </collision>
       <visual name="wheel_right_visual">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -201,8 +215,8 @@
              <upper>1.79769e+308</upper>
            </limit>
           <dynamics>
-             <damping>0.005</damping>
-             <friction>0.001</friction>
+             <damping>0.1</damping>
+             <friction>0.01</friction>
           </dynamics>
         </axis>
     </joint>
@@ -220,6 +234,7 @@
             </inertia>
         </inertial>
     </link>
+
     <joint name="wheel_castor_joint" type="revolute">
       <parent>wheel_steering_link</parent>
       <child>wheel_castor_link</child>
@@ -230,8 +245,8 @@
             <upper>1.79769e+308</upper>
           </limit>
           <dynamics>
-             <damping>0.005</damping>
-             <friction>0.001</friction>
+             <damping>0.05</damping>
+             <friction>0.005</friction>
           </dynamics>
       </axis>
     </joint>
@@ -261,25 +276,26 @@
             <ode>
               <mu>0.1</mu>
               <mu2>0.1</mu2>
-              <slip1>1.0</slip1>
-              <slip2>1.0</slip2>
+              <slip1>0.05</slip1>
+              <slip2>0.05</slip2>
             </ode>
             <torsional>
-              <coefficient>0.1</coefficient>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
             </torsional>
           </friction>
           <contact>
               <ode>
                 <soft_cfm>0</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>1e6</kp>
-                <kd>1</kd>
-                <max_vel>0.01</max_vel>
+                <kp>5e5</kp>
+                <kd>5000</kd>
+                <max_vel>0.0</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
           </contact>
         </surface>
-        <max_contacts>16</max_contacts>
+        <max_contacts>2</max_contacts>
       </collision>
       <visual name="wheel_castor_link_visual">
         <pose>0 0 0 0 0 0</pose>
@@ -291,7 +307,6 @@
         </geometry>
       </visual>
       <gravity>1</gravity>
-      <velocity_decay/>
       <kinematic>0</kinematic>
     </link>
 

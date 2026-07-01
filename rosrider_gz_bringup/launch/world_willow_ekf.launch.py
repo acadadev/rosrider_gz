@@ -31,9 +31,9 @@ def generate_launch_description():
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
-        launch_arguments={
-            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
-        }.items(),
+            launch_arguments={
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
+            }.items(),
     )
 
     robot_state_publisher = Node(
@@ -44,7 +44,8 @@ def generate_launch_description():
         parameters=[
             {'use_sim_time': True},
             {'robot_description': robot_description},
-            {'frame_prefix': ''}
+            {'frame_prefix': ''},
+            {'publish_frequency': 20.0}
         ]
     )
 
@@ -65,27 +66,29 @@ def generate_launch_description():
         output='screen'
     )
 
-    ukf_node = Node(
+    ukf_node_local = Node(
         package='robot_localization',
         executable='ukf_node',
-        name='ukf_filter_node',
+        name='ukf_local_node',
         output='screen',
         parameters=[
             os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_local')],
         condition=IfCondition(use_ukf)
     )
 
-    ekf_node = Node(
+    ekf_node_local = Node(
         package='robot_localization',
         executable='ekf_node',
-        name='ekf_filter_node',
+        name='ekf_local_node',
         output='screen',
         parameters=[
             os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_local')],
         condition=UnlessCondition(use_ukf)
     )
 
@@ -118,14 +121,14 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument('launch_rviz', default_value='true', description='Open RVIZ'),
-        DeclareLaunchArgument('use_ukf', default_value='false', description='Use UKF instead of EKF'),
+        DeclareLaunchArgument('launch_rviz', default_value='true'),
+        DeclareLaunchArgument('use_ukf', default_value='false'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
         covariance_injector,
-        ukf_node,
-        ekf_node,
+        ukf_node_local,
+        ekf_node_local,
         robot_state_publisher,
         rviz
     ])

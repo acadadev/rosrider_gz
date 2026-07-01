@@ -1,4 +1,4 @@
-ekf_filter_node:
+ekf_local_node:
     ros__parameters:
         frequency: 20.0
         sensor_timeout: 0.1

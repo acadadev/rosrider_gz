@@ -3,11 +3,11 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler, LogInfo
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler
 from launch.conditions import IfCondition, UnlessCondition
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 
 from launch_ros.actions import Node
 
@@ -21,25 +21,13 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     pkg_rosrider_image = get_package_share_directory('rosrider_image')
 
+    use_ukf = LaunchConfiguration('use_ukf', default='false')
     launch_rviz = LaunchConfiguration('launch_rviz')
-    use_ukf = LaunchConfiguration('use_ukf')
 
-    imu = LaunchConfiguration('imu')
-    optical = LaunchConfiguration('optical')
-
-    full_config_path = PythonExpression([
-        f"'{pkg_rosrider_gz_bringup}/config/' + ",
-        "('ukf_' if '", use_ukf, "' == 'true' else 'ekf_') + ",
-        "'gazebo_odom_' + ",
-        "'_'.join(filter(None, [",
-        "    'imu' if '", imu, "' == 'true' else '',",
-        "    'optical' if ('", optical, "' == 'true' or ('", imu, "' != 'true' and '", optical, "' != 'true')) else ''",
-        "])) + '.yaml'"
-    ])
-
-    print_path_action = LogInfo(
-        msg=['robot_localization config file path is: ', full_config_path]
-    )
+    ekf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ekf_gazebo_odom_imu.yaml']
+    ekf_global_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', 'ekf_gazebo_odom_imu_optical.yaml']
+    ukf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ukf_gazebo_odom_imu.yaml']
+    ukf_global_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', 'ukf_gazebo_odom_imu_optical.yaml']
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
@@ -50,9 +38,9 @@ def generate_launch_description():
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
-        launch_arguments={
-            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_april.sdf')}'
-        }.items(),
+            launch_arguments={
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_april.sdf')}'
+            }.items(),
     )
 
     bridge = Node(
@@ -96,13 +84,6 @@ def generate_launch_description():
         ]
     )
 
-    rviz = Node(
-        package='rviz2',
-        executable='rviz2',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf.rviz'), '--fullscreen'],
-        condition=IfCondition(launch_rviz)
-    )
-
     static_transform_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -111,28 +92,85 @@ def generate_launch_description():
         output='screen'
     )
 
-    ukf_node = Node(
+    ekf_node_local = Node(
         package='robot_localization',
-        executable='ukf_node',
-        name='ukf_filter_node',
+        executable='ekf_node',
+        name='ekf_local_node',
         output='screen',
         parameters=[
-            full_config_path,
+            ekf_local_config_path,
             {'use_sim_time': True}
         ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_local')],
+        condition=UnlessCondition(use_ukf)
+    )
+
+    ukf_node_local = Node(
+        package='robot_localization',
+        executable='ukf_node',
+        name='ukf_local_node',
+        output='screen',
+        parameters=[
+            ukf_local_config_path,
+            {'use_sim_time': True}
+        ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_local')],
         condition=IfCondition(use_ukf)
     )
 
-    ekf_node = Node(
+    ekf_node_global = Node(
         package='robot_localization',
         executable='ekf_node',
-        name='ekf_filter_node',
+        name='ekf_global_node',
         output='screen',
         parameters=[
-            full_config_path,
+            ekf_global_config_path,
             {'use_sim_time': True}
         ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_global')],
         condition=UnlessCondition(use_ukf)
+    )
+
+    ukf_node_global = Node(
+        package='robot_localization',
+        executable='ukf_node',
+        name='ukf_global_node',
+        output='screen',
+        parameters=[
+            ukf_global_config_path,
+            {'use_sim_time': True}
+        ],
+        remappings=[('/odometry/filtered', '/odometry/filtered_global')],
+        condition=IfCondition(use_ukf)
+    )
+
+    apriltag_localization = Node(
+        package='rosrider_gz_bringup',
+        executable='apriltag_localization.py',
+        name='apriltag_localization',
+        parameters=[
+            {'map_frame': 'map'},
+            {'use_sim_time': True},
+        ],
+        output='screen'
+    )
+
+    apriltag_navigation = Node(
+        package='rosrider_gz_bringup',
+        executable='apriltag_navigation.py',
+        name='apriltag_navigation',
+        parameters=[
+            {'odom_topic': '/odometry/filtered_global'},
+            {'use_sim_time': True}
+        ],
+        output='screen'
+    )
+
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_map.rviz'), '--fullscreen'],
+        condition=IfCondition(launch_rviz)
     )
 
     fix_p_matrix_node = Node(
@@ -195,33 +233,9 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_localization = Node(
-        package='rosrider_gz_bringup',
-        executable='apriltag_localization.py',
-        name='apriltag_localization',
-        parameters=[
-            {'use_sim_time': True},
-        ],
-        output='screen'
-    )
-
-    apriltag_navigation = Node(
-        package='rosrider_gz_bringup',
-        executable='apriltag_navigation.py',
-        name='apriltag_navigation',
-        parameters=[
-            {'use_sim_time': True},
-            {'odom_topic': '/odometry/filtered'},
-            {'optical_routing': False}
-        ],
-        output='screen'
-    )
-
     return LaunchDescription([
         DeclareLaunchArgument('launch_rviz', default_value='true'),
         DeclareLaunchArgument('use_ukf', default_value='false'),
-        DeclareLaunchArgument('imu', default_value='true'),
-        DeclareLaunchArgument('optical', default_value='true'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
@@ -230,12 +244,13 @@ def generate_launch_description():
         static_transform_publisher,
         fix_p_matrix_node,
         rectify_node,
-        ukf_node,
-        ekf_node,
+        ekf_node_local,
+        ukf_node_local,
+        ekf_node_global,
+        ukf_node_global,
         apriltag_node,
         apriltag_overlay,
         apriltag_localization,
         apriltag_navigation,
-        rviz,
-        print_path_action
+        rviz
     ])
