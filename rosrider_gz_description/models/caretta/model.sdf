@@ -4,32 +4,45 @@
   <model name="caretta">
 
     <pose>0 0 0 0 0 0</pose>
-    <link name="base_footprint"/>
+
+    <link name="base_footprint">
+      <inertial>
+        <mass>1e-6</mass>
+        <inertia>
+          <ixx>1e-6</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-6</iyy>
+          <iyz>0</iyz>
+          <izz>1e-6</izz>
+        </inertia>
+      </inertial>
+    </link>
+
     <joint name="base_joint" type="fixed">
       <parent>base_footprint</parent>
       <child>base_link</child>
       <pose>0 0 0 0 0 0</pose>
     </joint>
-
     <link name="base_link">
       <pose>0 0 0.03425 0 0 0</pose>
       <inertial>
         <pose>-0.04909 -0.000455 0.037522 0 0 0</pose>
         <mass>1.6</mass>
         <inertia>
-          <ixx>0.00515664638106363</ixx>
-          <ixy>-6.45642369348053e-05</ixy>
-          <ixz>-0.000213882833343026</ixz>
-          <iyy>0.00733996252095999</iyy>
-          <iyz>-1.46081559898697e-06</iyz>
-          <izz>0.0114101062823264</izz>
+          <ixx>0.005156</ixx>
+          <iyy>0.007339</iyy>
+          <izz>0.0114101</izz>
+          <ixy>-6.456423e-05</ixy>
+          <ixz>-0.000213</ixz>
+          <iyz>-1.460815e-06</iyz>
         </inertia>
       </inertial>
       <collision name="base_collision">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>meshes/caretta_body.stl</uri>
+            <uri>meshes/caretta_collusion.stl</uri>
             <scale>0.001 0.001 0.001</scale>
           </mesh>
         </geometry>
@@ -43,12 +56,10 @@
           </mesh>
         </geometry>
       </visual>
-      <gravity>1</gravity>
       <velocity_decay>
-        <linear>0.05</linear>
-        <angular>0.8</angular>
+        <linear>0.01</linear>
+        <angular>0.05</angular>
       </velocity_decay>
-      <kinematic>0</kinematic>
     </link>
 
     <joint name="wheel_left_joint" type="revolute">
@@ -61,8 +72,8 @@
           <upper>1.79769e+308</upper>
         </limit>
         <dynamics>
-          <damping>0.05</damping>
-          <friction>0.01</friction>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
         </dynamics>
       </axis>
     </joint>
@@ -94,7 +105,7 @@
                 <mu>1.0</mu>
                 <mu2>1.0</mu2>
                 <fdir1>1 0 0</fdir1>
-                <slip1>0.0</slip1>
+                <slip1>0.0001</slip1>
                 <slip2>0.005</slip2>
               </ode>
               <torsional>
@@ -104,16 +115,16 @@
             </friction>
             <contact>
               <ode>
-                <soft_cfm>0</soft_cfm>
+                <soft_cfm>0.001</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>5e5</kp>
-                <kd>5000</kd>
+                <kp>1e5</kp>
+                <kd>500</kd>
                 <max_vel>0.01</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
             </contact>
         </surface>
-        <max_contacts>4</max_contacts>
+        <max_contacts>16</max_contacts>
       </collision>
       <visual name="wheel_left_visual">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -124,8 +135,6 @@
           </mesh>
         </geometry>
       </visual>
-      <gravity>1</gravity>
-      <kinematic>0</kinematic>
     </link>
 
     <joint name="wheel_right_joint" type="revolute">
@@ -138,8 +147,8 @@
           <upper>1.79769e+308</upper>
         </limit>
         <dynamics>
-          <damping>0.05</damping>
-          <friction>0.01</friction>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
         </dynamics>
       </axis>
     </joint>
@@ -171,7 +180,7 @@
                 <mu>1.0</mu>
                 <mu2>1.0</mu2>
                 <fdir1>1 0 0</fdir1>
-                <slip1>0.0</slip1>
+                <slip1>0.0001</slip1>
                 <slip2>0.005</slip2>
               </ode>
               <torsional>
@@ -181,16 +190,16 @@
             </friction>
             <contact>
               <ode>
-                <soft_cfm>0</soft_cfm>
+                <soft_cfm>0.001</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>5e5</kp>
-                <kd>5000</kd>
+                <kp>1e5</kp>
+                <kd>500</kd>
                 <max_vel>0.01</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
             </contact>
         </surface>
-        <max_contacts>4</max_contacts>
+        <max_contacts>16</max_contacts>
       </collision>
       <visual name="wheel_right_visual">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -201,8 +210,6 @@
           </mesh>
         </geometry>
       </visual>
-      <gravity>1</gravity>
-      <kinematic>0</kinematic>
     </link>
 
     <joint name="wheel_steering_joint" type="revolute">
@@ -215,8 +222,8 @@
              <upper>1.79769e+308</upper>
            </limit>
           <dynamics>
-             <damping>0.1</damping>
-             <friction>0.01</friction>
+             <damping>0.2</damping>
+             <friction>0.001</friction>
           </dynamics>
         </axis>
     </joint>
@@ -225,12 +232,12 @@
         <inertial>
             <mass>0.05</mass>
             <inertia>
-              <ixx>0.000001</ixx>
+              <ixx>0.00001</ixx>
               <ixy>0.0</ixy>
               <ixz>0.0</ixz>
-              <iyy>0.000001</iyy>
+              <iyy>0.00001</iyy>
               <iyz>0.0</iyz>
-              <izz>0.000001</izz>
+              <izz>0.00001</izz>
             </inertia>
         </inertial>
     </link>
@@ -245,8 +252,8 @@
             <upper>1.79769e+308</upper>
           </limit>
           <dynamics>
-             <damping>0.05</damping>
-             <friction>0.005</friction>
+             <damping>0.005</damping>
+             <friction>0.001</friction>
           </dynamics>
       </axis>
     </joint>
@@ -288,14 +295,14 @@
               <ode>
                 <soft_cfm>0</soft_cfm>
                 <soft_erp>0.2</soft_erp>
-                <kp>5e5</kp>
-                <kd>5000</kd>
-                <max_vel>0.0</max_vel>
+                <kp>2e5</kp>
+                <kd>200</kd>
+                <max_vel>0.01</max_vel>
                 <min_depth>0.001</min_depth>
               </ode>
           </contact>
         </surface>
-        <max_contacts>2</max_contacts>
+        <max_contacts>16</max_contacts>
       </collision>
       <visual name="wheel_castor_link_visual">
         <pose>0 0 0 0 0 0</pose>
@@ -306,8 +313,6 @@
           </mesh>
         </geometry>
       </visual>
-      <gravity>1</gravity>
-      <kinematic>0</kinematic>
     </link>
 
     <joint name="scan_joint" type="fixed">
@@ -320,26 +325,17 @@
     <link name="base_scan">
       <pose>-0.1692 0 0.0955 0 0 0</pose>
       <inertial>
-        <pose>0 0 -0.010434 0 0 0</pose>
-        <inertia>
-          <ixx>9.18898124199496e-06</ixx>
-          <ixy>4.00061745069111e-13</ixy>
-          <ixz>-7.25387613293144e-13</ixz>
-          <iyy>9.18898124199496e-06</iyy>
-          <iyz>-2.38106235197307e-12</iyz>
-          <izz>1.0149520729016e-05</izz>
-        </inertia>
-        <mass>0.047</mass>
-      </inertial>
-      <collision name="base_scan_collision">
         <pose>0 0 0 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <uri>meshes/ldlidar.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
-          </mesh>
-        </geometry>
-      </collision>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1.2e-07</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>1.2e-07</iyy>
+          <iyz>0.0</iyz>
+          <izz>1.2e-07</izz>
+        </inertia>
+      </inertial>
       <visual name="base_scan_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -377,8 +373,6 @@
           </lidar>
           <visualize>true</visualize>
       </sensor>
-      <gravity>1</gravity>
-      <kinematic>0</kinematic>
     </link>
 
     <joint name="imu_joint" type="fixed">
@@ -391,23 +385,14 @@
         <pose>0 0 0 0 0 0</pose>
         <mass>0.01</mass>
         <inertia>
-          <ixx>7.52133382161458e-07</ixx>
+          <ixx>1.2e-07</ixx>
           <ixy>0.0</ixy>
           <ixz>0.0</ixz>
-          <iyy>1.33546671549479e-06</iyy>
+          <iyy>1.2e-07</iyy>
           <iyz>0.0</iyz>
-          <izz>2.08333333333333e-06</izz>
+          <izz>1.2e-07</izz>
         </inertia>
       </inertial>
-      <collision name="imu_link_collision">
-        <pose>0 0 0 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <uri>meshes/fximu3e.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
-          </mesh>
-        </geometry>
-      </collision>
       <visual name="imu_link_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -478,7 +463,6 @@
           </linear_acceleration>
         </imu>
       </sensor>
-      <gravity>1</gravity>
     </link>
 
     <joint name="battery_joint" type="fixed">
@@ -499,14 +483,6 @@
         </inertia>
         <mass>0.43</mass>
       </inertial>
-      <collision name='battery_link_collision'>
-        <pose>0 0 0 0 0 0</pose>
-        <geometry>
-          <box>
-            <size>0.0736 0.1535 0.0276</size>
-          </box>
-        </geometry>
-      </collision>
       <visual name="battery_link_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
@@ -520,8 +496,6 @@
           <specular>0.1 0.1 0.1 1.0</specular>
         </material>
       </visual>
-      <gravity>1</gravity>
-      <kinematic>0</kinematic>
     </link>
 
   </model>
