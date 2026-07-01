@@ -48,7 +48,7 @@ ekf_local_node:
         pose0_queue_size: 3
         pose0_pose_rejection_threshold: 2.0
 
-        use_control: true # TEST for non optical turn off
+        use_control: false
         stamped_control: false
         control_timeout: 0.1
         control_config: [ true, false, false, false, false, true ]
