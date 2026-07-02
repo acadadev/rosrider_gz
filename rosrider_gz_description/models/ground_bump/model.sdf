@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <sdf version="1.8">
-  <model name="wedge_bump">
+  <model name="ground_bump">
     <static>true</static>
     <link name="link">
       <collision name="collision">

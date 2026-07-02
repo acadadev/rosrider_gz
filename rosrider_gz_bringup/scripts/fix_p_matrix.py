@@ -35,7 +35,7 @@ class FixPMatrixNode(Node):
 
     def listener_callback(self, msg):
         # Base zoom factor used to prevent image_proc from cropping the 160-deg FOV edges
-        f_rectified = 160.0 # TODO: dont forget to unroll
+        f_rectified = 160.0
 
         # CHANNEL A: FISHEYE PARAMETERS FOR IMAGE_PROC
         # We must use a deepcopy so modifying the second message won't corrupt this one

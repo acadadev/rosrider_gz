@@ -1,0 +1,55 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+
+  <model name="ground_slip">
+    <pose>0 0 0 0 0 0</pose>
+    <static>1</static>
+    <link name="link">
+      <collision name="ground_slip_collision">
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>100 100</size>
+          </plane>
+        </geometry>
+        <surface>
+          <contact>
+            <collide_bitmask>65535</collide_bitmask>
+            <ode>
+              <soft_cfm>0</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e6</kp>
+              <kd>1</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.1</mu>
+              <mu2>0.1</mu2>
+            </ode>
+          </friction>
+        </surface>
+        <max_contacts>512</max_contacts>
+      </collision>
+      <visual name="ground_slip_visual">
+        <pose>0 0 -0.005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>100 100 0.01</size>
+          </box>
+        </geometry>
+        <material>
+          <!-- A subtle, desaturated sandy-yellow that blends smoothly with gray -->
+          <ambient>0.55 0.52 0.42 1.0</ambient>
+          <diffuse>0.55 0.52 0.42 1.0</diffuse>
+          <specular>0.05 0.05 0.05 1.0</specular>
+        </material>
+      </visual>
+      <self_collide>0</self_collide>
+      <enable_wind>0</enable_wind>
+      <kinematic>0</kinematic>
+    </link>
+  </model>
+</sdf>

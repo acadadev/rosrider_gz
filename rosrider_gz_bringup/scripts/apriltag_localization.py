@@ -45,7 +45,7 @@ class GridLocalizationNode(Node):
         # Noise filtering
         self.declare_parameter('max_detection_distance', 2.2)
         self.declare_parameter('distance_weight_power', 2.0)
-        self.declare_parameter('tilt_threshold_rad', 0.26)    # ~15 degrees # TODO
+        self.declare_parameter('tilt_threshold_rad', 0.26)    # ~15 degrees
         self.declare_parameter('smoothing_alpha', 0.6)        # EMA coefficient
 
         # Staleness watchdog
@@ -175,7 +175,7 @@ class GridLocalizationNode(Node):
                 roll_    = euler[2]
 
                 if abs(pitch) > self.tilt_threshold or abs(roll_) > self.tilt_threshold:
-                    self.get_logger().debug(
+                    self.get_logger().info(
                         f'Tag {tag_id} discarded — tilt: '
                         f'pitch={pitch:.2f} rad, roll={roll_:.2f} rad'
                     )
