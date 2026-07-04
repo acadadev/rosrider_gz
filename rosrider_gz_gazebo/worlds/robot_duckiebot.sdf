@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
-<sdf version="1.7">
+<sdf version="1.8">
   <model name="duckiebot">
 
     <self_collide>false</self_collide>
@@ -30,8 +30,6 @@
 
       <max_angular_velocity>1.57</max_angular_velocity>
       <min_angular_velocity>-1.57</min_angular_velocity>
-
-      <command_timeout>0.05</command_timeout>
 
       <tf_topic>model/duckiebot/encoder_pose</tf_topic>
       <odom_topic>model/duckiebot/encoder_odometry</odom_topic>

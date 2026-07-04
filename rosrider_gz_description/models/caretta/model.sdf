@@ -27,15 +27,15 @@
     <link name="base_link">
       <pose>0 0 0.03425 0 0 0</pose>
       <inertial>
-        <pose>-0.04909 -0.000455 0.037522 0 0 0</pose>
+        <pose>-0.075 0 0.04 0 0 0</pose>
         <mass>1.6</mass>
         <inertia>
-          <ixx>0.005156</ixx>
-          <iyy>0.007339</iyy>
-          <izz>0.0114101</izz>
-          <ixy>-6.456423e-05</ixy>
-          <ixz>-0.000213</ixz>
-          <iyz>-1.460815e-06</iyz>
+          <ixx>0.004533</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.008547</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.012653</izz>
         </inertia>
       </inertial>
       <collision name="base_collision">
@@ -56,10 +56,6 @@
           </mesh>
         </geometry>
       </visual>
-      <velocity_decay>
-        <linear>0.01</linear>
-        <angular>0.05</angular>
-      </velocity_decay>
     </link>
 
     <joint name="wheel_left_joint" type="revolute">
@@ -81,15 +77,15 @@
       <pose>0 0.087 0.03425 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
-        <inertia>
-          <ixx>2.29346485819975e-5</ixx>
-          <ixy>0</ixy>
-          <ixz>0</ixz>
-          <iyy>4.19370640001351e-5</iyy>
-          <iyz>0</iyz>
-          <izz>2.29346485819975e-5</izz>
-        </inertia>
         <mass>0.06</mass>
+        <inertia>
+          <ixx>2.012e-05</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>3.519e-05</iyy>
+          <iyz>0.0</iyz>
+          <izz>2.012e-05</izz>
+        </inertia>
       </inertial>
       <collision name="wheel_left_collision">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -156,15 +152,15 @@
       <pose>0 -0.087 0.03425 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
-        <inertia>
-          <ixx>2.29346485819975e-5</ixx>
-          <ixy>0</ixy>
-          <ixz>0</ixz>
-          <iyy>4.19370640001351e-5</iyy>
-          <iyz>0</iyz>
-          <izz>2.29346485819975e-5</izz>
-        </inertia>
         <mass>0.06</mass>
+        <inertia>
+          <ixx>2.012e-05</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>3.519e-05</iyy>
+          <iyz>0.0</iyz>
+          <izz>2.012e-05</izz>
+        </inertia>
       </inertial>
       <collision name="wheel_right_collision">
         <pose>0 0 0 1.570796 0 0</pose>
@@ -473,6 +469,7 @@
       <pose>-0.07183 0 0.04285 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
+        <mass>0.43</mass>
         <inertia>
           <ixx>0.00087161</ixx>
           <ixy>0.0</ixy>
@@ -481,7 +478,6 @@
           <iyz>0.0</iyz>
           <izz>0.001038422</izz>
         </inertia>
-        <mass>0.43</mass>
       </inertial>
       <visual name="battery_link_visual">
         <pose>0 0 0 0 0 0</pose>

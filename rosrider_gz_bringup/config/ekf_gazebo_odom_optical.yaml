@@ -30,8 +30,8 @@ ekf_local_node:
         odom0_differential: false
         odom0_relative: true
 
-        odom0_pose_rejection_threshold: 6.283185  # 2 PI
-        odom0_twist_rejection_threshold: 4.712388 # 3/2 PI
+        odom0_pose_rejection_threshold: 5.0
+        odom0_twist_rejection_threshold: 2.0
 
         pose0: /robot_pose_leveled
 
@@ -46,7 +46,7 @@ ekf_local_node:
         pose0_differential: false
         pose0_relative: false
         pose0_queue_size: 3
-        pose0_pose_rejection_threshold: 2.0
+        pose0_rejection_threshold: 2.0
 
         use_control: false
         stamped_control: false

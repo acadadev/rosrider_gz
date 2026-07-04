@@ -1,0 +1,855 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name='caterpillar'>
+    <pose>0 0 0.07 0 0 0</pose>
+    <link name="base_footprint">
+      <inertial>
+        <mass>1e-6</mass>
+        <inertia>
+          <ixx>1e-6</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-6</iyy>
+          <iyz>0</iyz>
+          <izz>1e-6</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="base_joint" type="fixed">
+      <parent>base_footprint</parent>
+      <child>base_link</child>
+    </joint>
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <mass>1e-6</mass>
+        <inertia>
+          <ixx>1e-6</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-6</iyy>
+          <iyz>0</iyz>
+          <izz>1e-6</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="base_to_mid" type="fixed">
+      <parent>base_link</parent>
+      <child>mid_link</child>
+    </joint>
+    <link name="mid_link">
+      <pose>0 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.004867</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.004867</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.008533</izz>
+        </inertia>
+      </inertial>
+      <visual name="mid_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.16 0.16 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1.0 1.0 0.0 1</ambient>
+          <diffuse>1.0 1.0 0.0 1</diffuse>
+          <specular>1.0 1.0 0.0 1</specular>
+        </material>
+      </visual>
+      <collision name='mid_collision'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.16 0.16 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+    <link name="front_revolute_dummy">
+      <pose>0.09 0 0.04 0 0 0</pose>
+      <inertial>
+        <mass>1e-4</mass>
+        <inertia>
+          <ixx>1e-5</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-5</iyy>
+          <iyz>0</iyz>
+          <izz>1e-5</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name='front_roll_joint' type='revolute'>
+      <parent>mid_link</parent>
+      <child>front_revolute_dummy</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.3927</lower>
+          <upper>0.3927</upper>
+          <effort>10</effort>
+          <velocity>1.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.1</damping>
+          <friction>0.005</friction>
+          <spring_reference>0.0</spring_reference>
+          <spring_stiffness>0.5</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="front_link">
+      <pose>0.09 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0.08 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.004867</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.003867</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.007533</izz>
+        </inertia>
+      </inertial>
+      <visual name="front_visual">
+        <pose>0.08 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14 0.16 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.0 0.0 0.8 1</ambient>
+          <diffuse>0.0 0.0 0.8 1</diffuse>
+          <specular>0.0 0.0 0.8 1</specular>
+        </material>
+      </visual>
+      <collision name='front_collision'>
+        <pose>0.08 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14 0.16 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+    <joint name='front_pitch_joint' type='revolute'>
+      <parent>front_revolute_dummy</parent>
+      <child>front_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.3927</lower>
+          <upper>0.3927</upper>
+          <effort>10</effort>
+          <velocity>1.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.1</damping>
+          <friction>0.005</friction>
+          <spring_reference>0.0</spring_reference>
+          <spring_stiffness>4.0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_revolute_dummy">
+      <pose>-0.09 0 0.04 0 0 0</pose>
+      <inertial>
+        <mass>1e-4</mass>
+        <inertia>
+          <ixx>1e-5</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-5</iyy>
+          <iyz>0</iyz>
+          <izz>1e-5</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name='rear_roll_joint' type='revolute'>
+      <parent>mid_link</parent>
+      <child>rear_revolute_dummy</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.3927</lower>
+          <upper>0.3927</upper>
+          <effort>10</effort>
+          <velocity>1.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.1</damping>
+          <friction>0.005</friction>
+          <spring_reference>0.0</spring_reference>
+          <spring_stiffness>0.5</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="rear_link">
+      <pose>-0.09 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>-0.08 0 0 0 0 0</pose>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.004867</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.003867</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.007533</izz>
+        </inertia>
+      </inertial>
+      <visual name="rear_visual">
+        <pose>-0.08 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14 0.16 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.8 0.0 0.0 1</ambient>
+          <diffuse>0.8 0.0 0.0 1</diffuse>
+          <specular>0.8 0.0 0.0 1</specular>
+        </material>
+      </visual>
+      <collision name='rear_collision'>
+        <pose>-0.08 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14 0.16 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+    <joint name='rear_pitch_joint' type='revolute'>
+      <parent>rear_revolute_dummy</parent>
+      <child>rear_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.3927</lower>
+          <upper>0.3927</upper>
+          <effort>10</effort>
+          <velocity>1.0</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.1</damping>
+          <friction>0.005</friction>
+          <spring_reference>0.0</spring_reference>
+          <spring_stiffness>4.0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='front_left_wheel'>
+      <pose>0.195 0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='front_left_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_left.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='front_left_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <link name='front_right_wheel'>
+      <pose>0.195 -0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='front_right_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_right.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='front_right_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <link name='mid_left_wheel'>
+      <pose>0 0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='mid_left_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_left.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='mid_left_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <link name='mid_right_wheel'>
+      <pose>0 -0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='mid_right_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_right.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='mid_right_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <link name='rear_left_wheel'>
+      <pose>-0.195 0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='rear_left_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_left.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='rear_left_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <link name='rear_right_wheel'>
+      <pose>-0.195 -0.12 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>0.000327</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000327</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <visual name='rear_right_visual'>
+        <geometry>
+          <mesh>
+            <uri>meshes/rover_wheel_right.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name='rear_right_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.07</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.0</mu>
+              <mu2>1.0</mu2>
+              <fdir1>1 0 0</fdir1>
+              <slip1>0.0001</slip1>
+              <slip2>0.005</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+            <ode>
+              <soft_cfm>0.001</soft_cfm>
+              <soft_erp>0.2</soft_erp>
+              <kp>1e5</kp>
+              <kd>500</kd>
+              <max_vel>0.01</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+    </link>
+    <joint name='front_left_wheel_joint' type='revolute'>
+      <parent>front_link</parent>
+      <child>front_left_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name='front_right_wheel_joint' type='revolute'>
+      <parent>front_link</parent>
+      <child>front_right_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name='mid_left_wheel_joint' type='revolute'>
+      <parent>mid_link</parent>
+      <child>mid_left_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name='mid_right_wheel_joint' type='revolute'>
+      <parent>mid_link</parent>
+      <child>mid_right_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name='rear_left_wheel_joint' type='revolute'>
+      <parent>rear_link</parent>
+      <child>rear_left_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name='rear_right_wheel_joint' type='revolute'>
+      <parent>rear_link</parent>
+      <child>rear_right_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <joint name="imu_joint" type="fixed">
+      <parent>front_link</parent>
+      <child>imu_link</child>
+    </joint>
+    <link name="imu_link">
+      <pose>0.21 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1.2e-07</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>1.2e-07</iyy>
+          <iyz>0.0</iyz>
+          <izz>1.2e-07</izz>
+        </inertia>
+      </inertial>
+      <visual name="imu_link_visual">
+        <geometry>
+          <mesh>
+            <uri>meshes/fximu3e.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>20</update_rate>
+        <visualize>true</visualize>
+        <topic>/imu</topic>
+        <gz_frame_id>imu_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+    <joint name="imu1_joint" type="fixed">
+      <parent>rear_link</parent>
+      <child>imu1_link</child>
+    </joint>
+    <link name="imu1_link">
+      <pose>-0.21 0 0.04 0 0 3.141592</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1.2e-07</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>1.2e-07</iyy>
+          <iyz>0.0</iyz>
+          <izz>1.2e-07</izz>
+        </inertia>
+      </inertial>
+      <visual name="imu1_link_visual">
+        <geometry>
+          <mesh>
+            <uri>meshes/fximu3e.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name="imu1_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>20</update_rate>
+        <visualize>true</visualize>
+        <topic>/imu1</topic>
+        <gz_frame_id>imu1_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.015</stddev>
+                <bias_mean>0.005</bias_mean>
+                <bias_stddev>0.0005</bias_stddev>
+              </noise>
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </x>
+            <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </y>
+            <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.2</stddev>
+                <bias_mean>0.1</bias_mean>
+                <bias_stddev>0.02</bias_stddev>
+              </noise>
+            </z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+  </model>
+</sdf>

@@ -30,8 +30,8 @@ ekf_global_node:
         odom0_differential: false
         odom0_relative: true
 
-        odom0_pose_rejection_threshold: 6.283185  # 2 PI
-        odom0_twist_rejection_threshold: 4.712388 # 3/2 PI
+        odom0_pose_rejection_threshold: 5.0
+        odom0_twist_rejection_threshold: 2.0
 
         imu0: imu/data
 
@@ -47,11 +47,16 @@ ekf_global_node:
         imu0_relative: true
         imu0_queue_size: 6
 
-        imu0_pose_rejection_threshold: 6.283185  # 2 PI
-        imu0_twist_rejection_threshold: 6.283185  # 2 PI
-        imu0_linear_acceleration_rejection_threshold: 9.81 # 1G
+        imu0_pose_rejection_threshold: 5.0
+        imu0_twist_rejection_threshold: 2.0
+        imu0_linear_acceleration_rejection_threshold: 2.0
 
         imu0_remove_gravitational_acceleration: true
+
+        # Inject an orientation covariance matrix override (Roll, Pitch, Yaw)
+        imu0_pose_covariance: [ 0.01,  0.0,   0.0,
+                                0.0,   0.01,  0.0,
+                                0.0,   0.0,   0.01 ]
 
         pose0: /robot_pose_leveled
 
@@ -66,7 +71,7 @@ ekf_global_node:
         pose0_differential: false
         pose0_relative: false
         pose0_queue_size: 3
-        pose0_pose_rejection_threshold: 2.0
+        pose0_rejection_threshold: 2.0
 
         use_control: false
         stamped_control: false

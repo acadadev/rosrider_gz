@@ -92,6 +92,8 @@ def generate_launch_description():
         condition=UnlessCondition(use_ukf)
     )
 
+    # TODO: why this does not work in 3d, even 3d ekf is used?
+
     covariance_injector = Node(
         package='rosrider_gz_bringup',
         executable='odom_covariance_injector.py',

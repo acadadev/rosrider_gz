@@ -38,7 +38,7 @@
         </scene>
 
         <include>
-            <uri>package://rosrider_gz_description/models/ground_slip</uri>
+            <uri>package://rosrider_gz_description/models/ground_plane</uri>
             <pose>0 0 0 0 0 0</pose>
         </include>
 
