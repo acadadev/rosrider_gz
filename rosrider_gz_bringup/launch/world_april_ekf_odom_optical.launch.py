@@ -18,11 +18,15 @@ def generate_launch_description():
     pkg_rosrider_gz_bringup = get_package_share_directory('rosrider_gz_bringup')
     pkg_rosrider_gz_gazebo = get_package_share_directory('rosrider_gz_gazebo')
     pkg_rosrider_description = get_package_share_directory('rosrider_description')
+    pkg_rosrider_node = get_package_share_directory('rosrider_node')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     pkg_rosrider_image = get_package_share_directory('rosrider_image')
 
     use_ukf = LaunchConfiguration('use_ukf', default='false')
     launch_rviz = LaunchConfiguration('launch_rviz')
+
+    twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
+    custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
 
     ekf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ekf_gazebo_odom_optical.yaml']
     ukf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ukf_gazebo_odom_optical.yaml']
@@ -133,6 +137,7 @@ def generate_launch_description():
         name='apriltag_navigation',
         parameters=[
             {'odom_topic': '/odometry/filtered_local'},
+            {'cmd_topic': '/cmd_stack'},
             {'use_sim_time': True}
         ],
         output='screen'
@@ -155,7 +160,7 @@ def generate_launch_description():
         ]
     )
 
-    covariance_injector = Node(
+    odom_covariance_injector = Node(
         package='rosrider_gz_bringup',
         executable='odom_covariance_injector.py',
         name='odom_covariance_injector',
@@ -205,13 +210,55 @@ def generate_launch_description():
         output='screen'
     )
 
+    joy_node = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node',
+        output='screen',
+        parameters=[{
+            'device_id': 0,
+            'deadzone': 0.3,
+            'autorepeat_rate': 20.0,
+            'use_sim_time': True,
+        }, custom_joy_config]
+    )
+
+    teleop_twist_joy_node = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',
+        name='teleop_twist_joy_node',
+        output='screen',
+        parameters=[
+            custom_joy_config,
+            {'publish_stamped_twist': False},
+            {'use_sim_time': True}
+        ],
+        remappings=[
+            ('/cmd_vel', '/cmd_joy')
+        ]
+    )
+
+    twist_mux_node = Node(
+        package='twist_mux',
+        executable='twist_mux',
+        name='twist_mux',
+        output='screen',
+        parameters=[
+            twist_mux_config,
+            {'use_sim_time': True}
+        ],
+        remappings=[
+            ('cmd_vel_out', 'cmd_vel')
+        ]
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument('launch_rviz', default_value='true'),
         DeclareLaunchArgument('use_ukf', default_value='false'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
-        covariance_injector,
+        odom_covariance_injector,
         robot_state_publisher,
         static_transform_publisher,
         fix_p_matrix_node,
@@ -222,5 +269,8 @@ def generate_launch_description():
         apriltag_overlay,
         apriltag_localization,
         apriltag_navigation,
+        joy_node,
+        teleop_twist_joy_node,
+        twist_mux_node,
         rviz
     ])

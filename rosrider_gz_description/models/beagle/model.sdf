@@ -442,6 +442,65 @@
     </axis>
   </joint>
 
+  <joint name="scan_joint" type="fixed">
+    <parent>front_link</parent>
+    <child>base_scan</child>
+    <axis>
+      <xyz>0 0 1</xyz>
+    </axis>
+  </joint>
+  <link name="base_scan">
+    <pose>0.0925 0 0.125 0 0 0</pose>
+    <inertial>
+      <pose>0 0 0 0 0 0</pose>
+      <mass>0.01</mass>
+      <inertia>
+        <ixx>1.2e-07</ixx>
+        <ixy>0.0</ixy>
+        <ixz>0.0</ixz>
+        <iyy>1.2e-07</iyy>
+        <iyz>0.0</iyz>
+        <izz>1.2e-07</izz>
+      </inertia>
+    </inertial>
+    <visual name="base_scan_visual">
+      <pose>0 0 0 0 0 0</pose>
+      <geometry>
+        <mesh>
+          <uri>meshes/ldlidar.dae</uri>
+          <scale>1 1 1</scale>
+        </mesh>
+      </geometry>
+    </visual>
+    <sensor name='base_scan_gpu' type='gpu_lidar'>
+        <pose>0 0 0 0 0 0</pose>
+        <topic>scan</topic>
+        <gz_frame_id>base_scan</gz_frame_id>
+        <update_rate>10</update_rate>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>640</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>4</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.1570795</min_angle>
+              <max_angle>0.1570795</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.08</min>
+            <max>10.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+        <visualize>true</visualize>
+    </sensor>
+  </link>
 
   <joint name="imu_joint" type="fixed">
       <parent>front_link</parent>

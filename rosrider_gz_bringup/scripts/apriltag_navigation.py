@@ -24,7 +24,9 @@ class AbsoluteWaypointExecutor(Node):
         self.optical_routing = self.declare_parameter('optical_routing', False).value
 
         self.odom_topic = self.declare_parameter('odom_topic', '/odom').value
-        self.cmd_vel_pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.cmd_topic = self.declare_parameter('cmd_topic', '/cmd_vel').value
+
+        self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_topic, 10)
         self.odom_sub = self.create_subscription(Odometry, self.odom_topic, self.odom_callback, 10)
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/robot_pose_leveled', self.pose_callback, 10)
 
@@ -78,7 +80,7 @@ class AbsoluteWaypointExecutor(Node):
         self.linear_accel = self.declare_parameter('linear_accel', 0.05).value
         self.linear_decel = self.declare_parameter('linear_decel', 0.1).value
         self.linear_xy_tolerance = self.declare_parameter('linear_xy_tolerance', 0.1).value
-        self.linear_heading_gain = self.declare_parameter('linear_heading_gain', 3.6).value
+        self.linear_heading_gain = self.declare_parameter('linear_heading_gain', 2.4).value
         self.linear_max_angular_correction = self.declare_parameter('linear_max_angular_correction', 0.392).value
         self.linear_heading_throttle_angle = math.radians(self.declare_parameter('linear_heading_throttle_angle_deg', 15.0).value)
 

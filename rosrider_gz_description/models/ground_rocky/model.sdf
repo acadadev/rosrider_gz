@@ -8,7 +8,7 @@
       <collision name="ground_rocky_collision">
         <geometry>
           <mesh>
-            <uri>meshes/rocky_terrain_large.stl</uri>
+            <uri>meshes/rocky_terrain.stl</uri>
             <scale>1 1 1</scale>
           </mesh>
         </geometry>
@@ -37,7 +37,7 @@
         <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>meshes/rocky_terrain_large.dae</uri>
+            <uri>meshes/rocky_terrain.dae</uri>
             <scale>1 1 1</scale>
           </mesh>
         </geometry>

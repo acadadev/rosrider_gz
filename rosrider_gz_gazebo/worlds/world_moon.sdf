@@ -21,7 +21,7 @@
         </physics>
 
         <light name="sun" type="directional">
-            <cast_shadows>1</cast_shadows>
+            <cast_shadows>0</cast_shadows>
             <pose>0 0 10 0 0 0</pose>
             <diffuse>0.8 0.8 0.8 1</diffuse>
             <specular>0.8 0.8 0.8 1</specular>
@@ -37,7 +37,7 @@
         <scene>
             <ambient>1 1 1 1</ambient>
             <background>0.8 0.8 0.8 1</background>
-            <shadows>1</shadows>
+            <shadows>0</shadows>
         </scene>
 
         <include>

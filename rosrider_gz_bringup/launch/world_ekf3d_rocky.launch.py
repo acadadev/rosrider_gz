@@ -18,9 +18,13 @@ def generate_launch_description():
     pkg_rosrider_gz_bringup = get_package_share_directory('rosrider_gz_bringup')
     pkg_rosrider_gz_gazebo = get_package_share_directory('rosrider_gz_gazebo')
     pkg_rosrider_description = get_package_share_directory('rosrider_description')
+    pkg_rosrider_node = get_package_share_directory('rosrider_node')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
     use_ukf = LaunchConfiguration('use_ukf', default='false')
+
+    twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
+    custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
@@ -52,7 +56,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
-       arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
+       arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation3d.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -92,13 +96,65 @@ def generate_launch_description():
         condition=UnlessCondition(use_ukf)
     )
 
-    covariance_injector = Node(
+    odom_covariance_injector = Node(
         package='rosrider_gz_bringup',
         executable='odom_covariance_injector.py',
         name='odom_covariance_injector',
         output='screen',
         parameters=[
             {'use_sim_time': True},
+        ]
+    )
+
+    imu_covariance_injector = Node(
+        package='rosrider_gz_bringup',
+        executable='imu_covariance_injector.py',
+        name='imu_covariance_injector',
+        output='screen',
+        parameters=[
+            {'use_sim_time': True},
+        ]
+    )
+
+    joy_node = Node(
+        package='joy',
+        executable='joy_node',
+        name='joy_node',
+        output='screen',
+        parameters=[{
+            'device_id': 0,
+            'deadzone': 0.3,
+            'autorepeat_rate': 20.0,
+            'use_sim_time': True,
+        }, custom_joy_config]
+    )
+
+    teleop_twist_joy_node = Node(
+        package='teleop_twist_joy',
+        executable='teleop_node',
+        name='teleop_twist_joy_node',
+        output='screen',
+        parameters=[
+            custom_joy_config,
+            {'publish_stamped_twist': False},
+            {'use_sim_time': True}
+        ],
+        remappings=[
+            ('/cmd_vel', '/cmd_joy')
+        ]
+    )
+
+    twist_mux_node = Node(
+        package='twist_mux',
+        executable='twist_mux',
+        name='twist_mux',
+        output='screen',
+        parameters=[
+            twist_mux_config,
+            {'use_sim_time': True}
+        ],
+        remappings=[
+            ('cmd_vel_out', 'cmd_vel')
         ]
     )
 
@@ -126,9 +182,13 @@ def generate_launch_description():
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
-        covariance_injector,
+        odom_covariance_injector,
+        imu_covariance_injector,
         ukf_node_local,
         ekf_node_local,
         robot_state_publisher,
+        joy_node,
+        teleop_twist_joy_node,
+        twist_mux_node,
         rviz
     ])
