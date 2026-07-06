@@ -50,11 +50,13 @@
           </include>
         </model>
 
-        <!--include>
-          <uri>file://robot_caretta.sdf</uri>
-          <name>caretta</name>
-          <pose>-2 -6 0.01 0 0 0</pose>
-        </include-->
+        <spherical_coordinates>
+            <surface_model>EARTH_WGS84</surface_model>
+            <latitude_deg>0</latitude_deg>
+            <longitude_deg>0</longitude_deg>
+            <elevation>0</elevation>
+            <heading_deg>0</heading_deg>
+        </spherical_coordinates>
 
         <gravity>0 0 -9.8</gravity>
         <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>

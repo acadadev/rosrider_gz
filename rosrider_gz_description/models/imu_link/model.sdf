@@ -31,6 +31,22 @@
             <topic>/imu</topic>
             <gz_frame_id>imu_link</gz_frame_id>
             <imu>
+
+              <!--
+              <enable_orientation>true</enable_orientation>
+              <orientation_reference_frame>
+                <localization>CUSTOM</localization>
+                <custom_rpy parent_frame="world">0 0 0</custom_rpy>
+              </orientation_reference_frame>
+              -->
+
+              <!--
+              <enable_orientation>true</enable_orientation>
+              <orientation_reference_frame>
+                <localization>ENU</localization>
+              </orientation_reference_frame>
+              -->
+
               <angular_velocity>
                 <x>
                   <noise type="gaussian">

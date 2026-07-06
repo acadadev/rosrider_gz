@@ -36,7 +36,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_ekf_rocky.sdf')}'
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_ekf3d_rocky.sdf')}'
             }.items(),
     )
 
