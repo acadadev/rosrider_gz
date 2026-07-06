@@ -53,6 +53,7 @@ ukf_local_node:
         imu0_linear_acceleration_rejection_threshold: 2.0
 
         imu0_remove_gravitational_acceleration: true
+        # gravitational_acceleration: 1.625
 
         use_control: true
         stamped_control: false
