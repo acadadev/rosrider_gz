@@ -284,91 +284,10 @@
       <parent>base_link</parent>
       <child>imu_link</child>
     </joint>
-    <link name="imu_link">
-      <pose>0 0.0 0.10815 0 0 0</pose>
-      <inertial>
-        <pose>0 0 0 0 0 0</pose>
-        <mass>0.01</mass>
-        <inertia>
-          <ixx>1.2e-07</ixx>
-          <ixy>0.0</ixy>
-          <ixz>0.0</ixz>
-          <iyy>1.2e-07</iyy>
-          <iyz>0.0</iyz>
-          <izz>1.2e-07</izz>
-        </inertia>
-      </inertial>
-      <visual name="imu_link_visual">
-        <pose>0 0 0 0 0 0</pose>
-        <geometry>
-          <mesh>
-            <uri>meshes/fximu3e.dae</uri>
-            <scale>1 1 1</scale>
-          </mesh>
-        </geometry>
-      </visual>
-      <sensor name="imu_sensor" type="imu">
-        <always_on>1</always_on>
-        <update_rate>20</update_rate>
-        <visualize>true</visualize>
-        <topic>/imu</topic>
-        <gz_frame_id>imu_link</gz_frame_id>
-        <imu>
-          <angular_velocity>
-            <x>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.015</stddev>
-                <bias_mean>0.005</bias_mean>
-                <bias_stddev>0.0005</bias_stddev>
-              </noise>
-            </x>
-            <y>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.015</stddev>
-                <bias_mean>0.005</bias_mean>
-                <bias_stddev>0.0005</bias_stddev>
-              </noise>
-            </y>
-            <z>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.015</stddev>
-                <bias_mean>0.005</bias_mean>
-                <bias_stddev>0.0005</bias_stddev>
-              </noise>
-            </z>
-          </angular_velocity>
-          <linear_acceleration>
-            <x>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.2</stddev>
-                <bias_mean>0.1</bias_mean>
-                <bias_stddev>0.02</bias_stddev>
-              </noise>
-            </x>
-            <y>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.2</stddev>
-                <bias_mean>0.1</bias_mean>
-                <bias_stddev>0.02</bias_stddev>
-              </noise>
-            </y>
-            <z>
-              <noise type="gaussian">
-                <mean>0.0</mean>
-                <stddev>0.2</stddev>
-                <bias_mean>0.1</bias_mean>
-                <bias_stddev>0.02</bias_stddev>
-              </noise>
-            </z>
-          </linear_acceleration>
-        </imu>
-      </sensor>
-    </link>
+    <include merge="true">
+      <uri>package://rosrider_gz_description/models/imu_link</uri>
+      <pose relative_to="base_link">0 0 0.0739 0 0 0</pose>
+    </include>
 
     <joint name="camera_joint" type="fixed">
       <parent>base_link</parent>
