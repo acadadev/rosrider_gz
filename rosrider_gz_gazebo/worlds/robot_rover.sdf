@@ -45,6 +45,7 @@
       <tf_topic>model/rover/world_pose</tf_topic>
       <odom_topic>model/rover/world_odometry</odom_topic>
       <odom_covariance_topic>model/rover/world_odometry_with_covariance</odom_covariance_topic>
+      <dimensions>3</dimensions>
     </plugin>
 
     <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>

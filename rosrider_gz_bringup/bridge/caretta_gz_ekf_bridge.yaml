@@ -32,7 +32,8 @@
 
 # notice: we do not use /tf as the ekf node will publish based on /odom and /imu/data
 
-- ros_topic_name: "/imu/data"
+# imu data will be overwritten by imu-covariance-injector
+- ros_topic_name: "/imu/data_gz"
   gz_topic_name: "/imu"
   ros_type_name: "sensor_msgs/msg/Imu"
   gz_type_name: "gz.msgs.IMU"

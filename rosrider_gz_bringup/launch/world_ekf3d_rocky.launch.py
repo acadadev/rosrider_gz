@@ -164,7 +164,7 @@ def generate_launch_description():
             '--reqtype', 'gz.msgs.EntityFactory',
             '--reptype', 'gz.msgs.Boolean',
             '--timeout', '5000',
-            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: 0.0, y: -3.0, z: 8.0}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
+            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: 0, y: 0, z: 0}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
         ],
         output='screen'
     )

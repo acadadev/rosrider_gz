@@ -99,6 +99,7 @@
                   </noise>
                 </z>
               </linear_acceleration>
+
             </imu>
           </sensor>
         </link>
