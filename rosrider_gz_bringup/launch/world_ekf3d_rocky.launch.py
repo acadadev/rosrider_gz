@@ -76,7 +76,7 @@ def generate_launch_description():
         name='ukf_local_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo3d_odom_imu.yaml'),
+            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo3d_skit_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
         remappings=[('/odometry/filtered', '/odometry/filtered_local')],
