@@ -14,6 +14,7 @@ Panels:
         - /Imu1/Axes properties1
         - /Imu1/Acceleration properties1
         - /OdometryFiltered1/Shape1
+        - /PointCloud21
         - /PointCloud21/Topic1
       Splitter Ratio: 0.5193548202514648
     Tree Height: 1106
@@ -82,6 +83,7 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+          Value: true
         base_scan:
           Alpha: 1
           Show Axes: false
@@ -92,17 +94,7 @@ Visualization Manager:
           Show Axes: false
           Show Trail: false
           Value: true
-        front_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
         front_right_wheel:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        imu1_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -113,11 +105,6 @@ Visualization Manager:
           Show Trail: false
           Value: true
         rear_left_wheel:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rear_link:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -223,19 +210,15 @@ Visualization Manager:
           Value: true
         front_left_wheel:
           Value: true
-        front_link:
-          Value: true
         front_right_wheel:
           Value: true
-        imu1_link:
-          Value: true
         imu_link:
+          Value: true
+        map:
           Value: true
         odom:
           Value: true
         rear_left_wheel:
-          Value: true
-        rear_link:
           Value: true
         rear_right_wheel:
           Value: true
@@ -245,25 +228,23 @@ Visualization Manager:
       Show Axes: true
       Show Names: false
       Tree:
+        map:
+          {}
         odom:
           base_footprint:
             base_link:
-              front_link:
-                base_scan:
-                  {}
-                front_left_wheel:
-                  {}
-                front_right_wheel:
-                  {}
-                imu_link:
-                  {}
-              rear_link:
-                imu1_link:
-                  {}
-                rear_left_wheel:
-                  {}
-                rear_right_wheel:
-                  {}
+              base_scan:
+                {}
+              front_left_wheel:
+                {}
+              front_right_wheel:
+                {}
+              imu_link:
+                {}
+              rear_left_wheel:
+                {}
+              rear_right_wheel:
+                {}
       Update Interval: 0
       Value: true
     - Acceleration properties:
@@ -355,7 +336,7 @@ Visualization Manager:
       Position Transformer: XYZ
       Selectable: true
       Size (Pixels): 3
-      Size (m): 0.009999999776482582
+      Size (m): 0.003000000026077032
       Style: Flat Squares
       Topic:
         Depth: 5
@@ -412,25 +393,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 7.207813739776611
+      Distance: 11.104840278625488
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -0.09925335645675659
-        Y: -0.27642861008644104
-        Z: -0.016425350680947304
+        X: -0.15333299338817596
+        Y: 0.573694109916687
+        Z: -0.7570551037788391
       Focal Shape Fixed Size: false
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.764796793460846
+      Pitch: 0.9047967791557312
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 3.135030508041382
+      Yaw: 1.560025691986084
     Saved: ~
 Window Geometry:
   Displays:
