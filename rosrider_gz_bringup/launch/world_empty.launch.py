@@ -49,6 +49,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
+       name='rviz2_world_empty',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )

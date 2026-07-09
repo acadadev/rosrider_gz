@@ -165,7 +165,7 @@ def generate_launch_description():
         name='apriltag_navigation',
         parameters=[
             {'odom_topic': '/odometry/filtered_global'},
-            {'cmd_topic': '/cmd_stack'},
+            {'cmd_topic': '/cmd_vel_stack'},
             {'use_sim_time': True}
         ],
         output='screen'
@@ -174,6 +174,7 @@ def generate_launch_description():
     rviz = Node(
         package='rviz2',
         executable='rviz2',
+        name='rviz2_world_april_ekf',
         arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_map.rviz'), '--fullscreen'],
         condition=IfCondition(launch_rviz)
     )
@@ -272,7 +273,7 @@ def generate_launch_description():
             {'use_sim_time': True}
         ],
         remappings=[
-            ('/cmd_vel', '/cmd_joy')
+            ('/cmd_vel', '/cmd_vel_joy')
         ]
     )
 

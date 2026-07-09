@@ -66,17 +66,16 @@ def generate_launch_description():
         name='apriltag_navigation',
         parameters=[
             {'odom_topic': '/odometry/filtered_local'},
-            {'cmd_topic': '/cmd_stack'},
+            {'cmd_topic': '/cmd_vel_stack'},
             {'use_sim_time': False}
         ],
         output='screen'
     )
 
-    # TODO: work duckiebot work with cmd_stack
-
     rviz = Node(
         package='rviz2',
         executable='rviz2',
+        name='rviz2_robot_april_ekf',
         arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_odom.rviz'),
                    '--fullscreen'],
         condition=IfCondition(launch_rviz)

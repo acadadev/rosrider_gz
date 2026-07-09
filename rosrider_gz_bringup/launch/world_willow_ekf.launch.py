@@ -36,7 +36,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
-                'gz_args': f'-r -s {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_willow.sdf')}'
             }.items(),
     )
 
@@ -55,7 +55,7 @@ def generate_launch_description():
 
     rviz = Node(
        package='rviz2',
-       executable='rviz2',
+       executable='rviz2_willow_ekf',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
@@ -140,7 +140,7 @@ def generate_launch_description():
             {'use_sim_time': True}
         ],
         remappings=[
-            ('/cmd_vel', '/cmd_joy')
+            ('/cmd_vel', '/cmd_vel_joy')
         ]
     )
 
@@ -164,7 +164,7 @@ def generate_launch_description():
             '--reqtype', 'gz.msgs.EntityFactory',
             '--reptype', 'gz.msgs.Boolean',
             '--timeout', '5000',
-            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: -2, y: -6, z: 0.01}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
+            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: 0, y: 0, z: 0}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
         ],
         output='screen'
     )

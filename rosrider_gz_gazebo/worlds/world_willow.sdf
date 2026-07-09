@@ -11,10 +11,10 @@
         <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
         <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
 
-        <physics name="1ms" type="ignored">
-            <max_step_size>0.001</max_step_size>
+        <physics name="10ms" type="ignored">
+            <max_step_size>0.01</max_step_size>
             <real_time_factor>1.0</real_time_factor>
-            <real_time_update_rate>1000</real_time_update_rate>
+            <real_time_update_rate>100</real_time_update_rate>
         </physics>
 
         <light name="sun" type="directional">
@@ -43,7 +43,7 @@
         </include>
 
         <model name="willow_mini">
-          <pose>0 0 0 0 0 0</pose>
+          <pose>2 6 0 0 0 0</pose>
           <static>1</static>
           <include merge="true">
             <uri>package://rosrider_gz_description/models/willow_mini</uri>

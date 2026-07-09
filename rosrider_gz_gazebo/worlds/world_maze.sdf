@@ -44,6 +44,7 @@
 
         <include>
             <uri>package://rosrider_gz_description/models/maze</uri>
+            <pose>-9.5 -10 0 0 0 0</pose>
         </include>
 
         <spherical_coordinates>

@@ -1,6 +1,6 @@
 ekf_local_node:
     ros__parameters:
-        frequency: 20.0
+        frequency: 10.0
         sensor_timeout: 0.1
         two_d_mode: false
         transform_time_offset: 0.0

@@ -46,8 +46,8 @@
         </box>
       </geometry>
       <material>
-        <ambient>1.0 1.0 1.0 1</ambient>
-        <diffuse>1.0 1.0 1.0 1</diffuse>
+        <ambient>1.0 1.0 0.0 1</ambient>
+        <diffuse>1.0 1.0 0.0 1</diffuse>
         <specular>1.0 1.0 1.0 1</specular>
       </material>
     </visual>
@@ -355,7 +355,7 @@
 
   <joint name="scan_joint" type="fixed">
     <parent>base_link</parent>
-    <child>base_scan</child>
+    <child>base_scan_3d</child>
     <axis>
       <xyz>0 0 1</xyz>
     </axis>

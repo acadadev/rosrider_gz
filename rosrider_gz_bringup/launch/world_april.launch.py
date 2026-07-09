@@ -84,6 +84,7 @@ def generate_launch_description():
     rviz = Node(
         package='rviz2',
         executable='rviz2',
+        name='rviz2_world_april',
         arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization.rviz')],
         condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
@@ -162,7 +163,7 @@ def generate_launch_description():
         name='apriltag_navigation',
         parameters=[
             {'optical_routing': True},
-            {'cmd_topic': '/cmd_stack'},
+            {'cmd_topic': '/cmd_vel_stack'},
             {'use_sim_time': True}
         ],
         output='screen'
@@ -192,7 +193,7 @@ def generate_launch_description():
             {'use_sim_time': True}
         ],
         remappings=[
-            ('/cmd_vel', '/cmd_joy')
+            ('/cmd_vel', '/cmd_vel_joy')
         ]
     )
 
@@ -211,7 +212,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument('launch_rviz', default_value='true', description='Open RVIZ'),
+        DeclareLaunchArgument('launch_rviz', default_value='true'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,

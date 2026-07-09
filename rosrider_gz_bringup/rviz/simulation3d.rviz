@@ -14,7 +14,6 @@ Panels:
         - /Imu1/Axes properties1
         - /Imu1/Acceleration properties1
         - /OdometryFiltered1/Shape1
-        - /PointCloud21
         - /PointCloud21/Topic1
       Splitter Ratio: 0.5193548202514648
     Tree Height: 1106
@@ -85,6 +84,11 @@ Visualization Manager:
           Show Trail: false
           Value: true
         base_scan:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: true
+        base_scan_3d:
           Alpha: 1
           Show Axes: false
           Show Trail: false
@@ -174,7 +178,7 @@ Visualization Manager:
       Color Transformer: Intensity
       Decay Time: 0
       Enabled: true
-      Invert Rainbow: false
+      Invert Rainbow: true
       Max Color: 255; 255; 255
       Max Intensity: 0
       Min Color: 0; 0; 0
@@ -208,13 +212,13 @@ Visualization Manager:
           Value: true
         base_scan:
           Value: true
+        base_scan_3d:
+          Value: true
         front_left_wheel:
           Value: true
         front_right_wheel:
           Value: true
         imu_link:
-          Value: true
-        map:
           Value: true
         odom:
           Value: true
@@ -228,12 +232,12 @@ Visualization Manager:
       Show Axes: true
       Show Names: false
       Tree:
-        map:
-          {}
         odom:
           base_footprint:
             base_link:
               base_scan:
+                {}
+              base_scan_3d:
                 {}
               front_left_wheel:
                 {}
@@ -393,25 +397,25 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 11.104840278625488
+      Distance: 10.94766616821289
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -0.15333299338817596
-        Y: 0.573694109916687
-        Z: -0.7570551037788391
+        X: -0.5678228139877319
+        Y: -0.2631630301475525
+        Z: -0.625350296497345
       Focal Shape Fixed Size: false
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.9047967791557312
+      Pitch: 1.2547966241836548
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 1.560025691986084
+      Yaw: 3.125033140182495
     Saved: ~
 Window Geometry:
   Displays:

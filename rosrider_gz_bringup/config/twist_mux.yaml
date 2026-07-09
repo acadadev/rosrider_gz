@@ -3,10 +3,10 @@ twist_mux:
     use_stamped: false
     topics:
       joystick:
-        topic:   'cmd_joy'
+        topic:   'cmd_vel_joy'
         timeout: 0.5
         priority: 100
       navigation:
-        topic:   'cmd_stack'
+        topic:   'cmd_vel_stack'
         timeout: 0.5
         priority: 10

@@ -56,6 +56,7 @@ def generate_launch_description():
     rviz = Node(
        package='rviz2',
        executable='rviz2',
+       name='rviz2_world_ekf',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
@@ -158,7 +159,7 @@ def generate_launch_description():
             {'use_sim_time': True}
         ],
         remappings=[
-            ('/cmd_vel', '/cmd_joy')
+            ('/cmd_vel', '/cmd_vel_joy')
         ]
     )
 

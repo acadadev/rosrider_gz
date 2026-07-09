@@ -444,7 +444,7 @@
 
   <joint name="scan_joint" type="fixed">
     <parent>front_link</parent>
-    <child>base_scan</child>
+    <child>base_scan_3d</child>
     <axis>
       <xyz>0 0 1</xyz>
     </axis>
