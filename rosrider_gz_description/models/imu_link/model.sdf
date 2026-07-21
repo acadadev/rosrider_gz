@@ -26,10 +26,11 @@
           </visual>
           <sensor name="imu_link_sensor" type="imu">
             <always_on>1</always_on>
-            <update_rate>20</update_rate>
+            <update_rate>25</update_rate>
             <visualize>true</visualize>
             <topic>/imu</topic>
             <gz_frame_id>imu_link</gz_frame_id>
+
             <imu>
 
               <!--
@@ -39,7 +40,6 @@
                 <custom_rpy parent_frame="world">0 0 0</custom_rpy>
               </orientation_reference_frame>
               -->
-
               <!--
               <enable_orientation>true</enable_orientation>
               <orientation_reference_frame>
@@ -51,25 +51,31 @@
                 <x>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.015</stddev>
-                    <bias_mean>0.005</bias_mean>
-                    <bias_stddev>0.0005</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </x>
                 <y>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.015</stddev>
-                    <bias_mean>0.005</bias_mean>
-                    <bias_stddev>0.0005</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </y>
                 <z>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.015</stddev>
-                    <bias_mean>0.005</bias_mean>
-                    <bias_stddev>0.0005</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </z>
               </angular_velocity>
@@ -77,30 +83,37 @@
                 <x>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.2</stddev>
-                    <bias_mean>0.1</bias_mean>
-                    <bias_stddev>0.02</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </x>
                 <y>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.2</stddev>
-                    <bias_mean>0.1</bias_mean>
-                    <bias_stddev>0.02</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </y>
                 <z>
                   <noise type="gaussian">
                     <mean>0.0</mean>
-                    <stddev>0.2</stddev>
-                    <bias_mean>0.1</bias_mean>
-                    <bias_stddev>0.02</bias_stddev>
+                    <stddev>0.0</stddev>
+                    <bias_mean>0.0</bias_mean>
+                    <bias_stddev>0.0</bias_stddev>
+                    <dynamic_bias_stddev>0.0</dynamic_bias_stddev>
+                    <dynamic_bias_correlation_time>0.0</dynamic_bias_correlation_time>
                   </noise>
                 </z>
               </linear_acceleration>
 
             </imu>
+
           </sensor>
         </link>
     </model>

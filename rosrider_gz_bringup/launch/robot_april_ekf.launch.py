@@ -15,13 +15,11 @@ def generate_launch_description():
 
     pkg_rosrider_gz_bringup = get_package_share_directory('rosrider_gz_bringup')
 
-    use_ukf = LaunchConfiguration('use_ukf', default='false')
+    use_ukf = LaunchConfiguration('use_ukf')
     launch_rviz = LaunchConfiguration('launch_rviz')
 
-    ekf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ekf_gazebo_odom_optical.yaml']
-    ukf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ukf_gazebo_odom_optical.yaml']
-
-    # TODO: create ekf_odom_optical.yaml and ekf_odom_optical.yaml
+    ekf_local_config_path = os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo_odom_optical.yaml')
+    ukf_local_config_path = os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo_odom_optical.yaml')
 
     ekf_node_local = Node(
         package='robot_localization',
@@ -76,8 +74,8 @@ def generate_launch_description():
         package='rviz2',
         executable='rviz2',
         name='rviz2_robot_april_ekf',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_odom.rviz'),
-                   '--fullscreen'],
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_odom.rviz'), '--fullscreen'],
+        parameters=[{'use_sim_time': False}],
         condition=IfCondition(launch_rviz)
     )
 

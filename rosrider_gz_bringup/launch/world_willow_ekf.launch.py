@@ -21,7 +21,7 @@ def generate_launch_description():
     pkg_rosrider_node = get_package_share_directory('rosrider_node')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    use_ukf = LaunchConfiguration('use_ukf', default='false')
+    use_ukf = LaunchConfiguration('use_ukf')
 
     twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
@@ -36,7 +36,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_willow.sdf')}'
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
             }.items(),
     )
 
@@ -49,14 +49,16 @@ def generate_launch_description():
             {'use_sim_time': True},
             {'robot_description': robot_description},
             {'frame_prefix': ''},
-            {'publish_frequency': 20.0}
+            {'publish_frequency': 30.0}
         ]
     )
 
     rviz = Node(
        package='rviz2',
-       executable='rviz2_willow_ekf',
+       executable='rviz2',
+       name='rviz2_world_willow_ekf',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
+       parameters=[{'use_sim_time': True}],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -65,7 +67,8 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_ekf_bridge.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local'
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'use_sim_time': True
         }],
         output='screen'
     )

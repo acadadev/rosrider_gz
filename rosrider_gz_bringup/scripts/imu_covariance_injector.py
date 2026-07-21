@@ -22,6 +22,19 @@ class ImuCovarianceInjector(Node):
             0.0, 0.0, 0.01
         ]
 
+        #clean_msg.orientation.x = 0.0
+        #clean_msg.orientation.y = 0.0
+        #clean_msg.orientation.z = 0.0
+        #clean_msg.orientation.w = 1.0
+
+        #clean_msg.linear_acceleration.x = 0.0
+        #clean_msg.linear_acceleration.y = 0.0
+        #clean_msg.linear_acceleration.z = 9.81
+
+        #clean_msg.angular_velocity.x = 0.0
+        #clean_msg.angular_velocity.y = 0.0
+        #clean_msg.angular_velocity.z = 0.0
+
         self.pub.publish(clean_msg)
 
 
@@ -34,7 +47,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

@@ -5,27 +5,8 @@
 
   <pose>0 0 0.07 0 0 0</pose>
 
-  <link name="base_footprint">
-    <inertial>
-      <mass>1e-6</mass>
-      <inertia>
-        <ixx>1e-6</ixx>
-        <ixy>0</ixy>
-        <ixz>0</ixz>
-        <iyy>1e-6</iyy>
-        <iyz>0</iyz>
-        <izz>1e-6</izz>
-      </inertia>
-    </inertial>
-  </link>
-
-  <joint name="base_joint" type="fixed">
-      <parent>base_footprint</parent>
-      <child>base_link</child>
-  </joint>
-
   <link name="base_link">
-    <pose>0 0 0.04 0 0 0</pose>
+    <pose>0 0 0 0 0 0</pose>
     <inertial>
       <mass>1e-6</mass>
       <inertia>
@@ -451,7 +432,7 @@
   </joint>
   <include merge="true">
     <uri>package://rosrider_gz_description/models/base_scan_3d</uri>
-    <pose relative_to="front_link">0.1025 0.0 0.1 0 0 0</pose>
+    <pose relative_to="front_link">0 0 0.1 0 0 0</pose>
   </include>
 
   <joint name="imu_joint" type="fixed">
@@ -460,7 +441,7 @@
   </joint>
   <include merge="true">
     <uri>package://rosrider_gz_description/models/imu_link</uri>
-    <pose relative_to="front_link">0.16 0 0 0 0 0</pose>
+    <pose relative_to="front_link">0.14 0 0 0 0 0</pose>
   </include>
 
 </model>

@@ -14,7 +14,6 @@
         <physics name="1ms" type="ignored">
             <max_step_size>0.001</max_step_size>
             <real_time_factor>1.0</real_time_factor>
-            <real_time_update_rate>1000</real_time_update_rate>
             <dart>
                 <collision_detector>bullet</collision_detector>
             </dart>
@@ -49,6 +48,27 @@
             <uri>package://rosrider_gz_description/models/ground_bump</uri>
             <pose>2 0 0 0 0 0</pose>
         </include>
+
+        <model name="box_0">
+          <static>true</static>
+          <pose>0 -2 0.4 0 0 0.4</pose>
+            <link name="link">
+                <collision name="collision">
+                  <geometry>
+                    <box><size>0.4 0.4 0.8</size></box>
+                  </geometry>
+                </collision>
+                <visual name="visual">
+                  <geometry>
+                    <box><size>0.4 0.4 0.8</size></box>
+                  </geometry>
+                  <material>
+                    <ambient>0.8 0.8 0.8 1</ambient>
+                    <diffuse>0.8 0.8 0.8 1</diffuse>
+                  </material>
+                </visual>
+          </link>
+        </model>
 
         <spherical_coordinates>
             <surface_model>EARTH_WGS84</surface_model>

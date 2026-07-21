@@ -362,7 +362,7 @@
   </joint>
   <include merge="true">
     <uri>package://rosrider_gz_description/models/base_scan_3d</uri>
-    <pose relative_to="base_link">0.01 0.0 0.34 0 0 0</pose>
+    <pose relative_to="base_link">0 0 0.34 0 0 0</pose>
   </include>
 
   <joint name="imu_joint" type="fixed">

@@ -24,7 +24,6 @@ def generate_launch_description():
 
     twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
-    # TODO: must pass this joy_config.
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
@@ -45,7 +44,8 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_bridge.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local'
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'use_sim_time': True
         }],
         output='screen'
     )
@@ -77,7 +77,7 @@ def generate_launch_description():
             {'use_sim_time': True},
             {'robot_description': robot_description},
             {'frame_prefix': ''},
-            {'publish_frequency': 20.0}
+            {'publish_frequency': 30.0}
         ]
     )
 
@@ -86,6 +86,7 @@ def generate_launch_description():
         executable='rviz2',
         name='rviz2_world_april',
         arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization.rviz')],
+        parameters=[{'use_sim_time': True}],
         condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 

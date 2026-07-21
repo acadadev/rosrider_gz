@@ -1,8 +1,8 @@
 explore_node:
   ros__parameters:
     robot_base_frame: base_footprint
-    costmap_topic: /explore_map
-    costmap_updates_topic: /explore_updates
+    costmap_topic: /map
+    costmap_updates_topic: /map_updates
     visualize: true
     planner_frequency: 0.15
     progress_timeout: 30.0

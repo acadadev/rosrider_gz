@@ -22,14 +22,14 @@ def generate_launch_description():
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
     pkg_rosrider_image = get_package_share_directory('rosrider_image')
 
-    use_ukf = LaunchConfiguration('use_ukf', default='false')
+    use_ukf = LaunchConfiguration('use_ukf')
     launch_rviz = LaunchConfiguration('launch_rviz')
 
     twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
 
-    ekf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ekf_gazebo_odom_optical.yaml']
-    ukf_local_config_path = [os.path.join(pkg_rosrider_gz_bringup, 'config'), '/', f'ukf_gazebo_odom_optical.yaml']
+    ekf_local_config_path = os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo_odom_optical.yaml')
+    ukf_local_config_path = os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo_odom_optical.yaml')
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
     with open(urdf_file, 'r') as infp:
@@ -41,7 +41,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_april.sdf')}'
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
             }.items(),
     )
 
@@ -50,7 +50,8 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_ekf_bridge.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local'
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'use_sim_time': True
         }],
         output='screen'
     )
@@ -82,7 +83,7 @@ def generate_launch_description():
             {'use_sim_time': True},
             {'robot_description': robot_description},
             {'frame_prefix': ''},
-            {'publish_frequency': 20.0}
+            {'publish_frequency': 30.0}
         ]
     )
 
@@ -148,6 +149,7 @@ def generate_launch_description():
         executable='rviz2',
         name='rviz2_world_april_ekf_odom_optical',
         arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization_ekf_odom.rviz'), '--fullscreen'],
+        parameters=[{'use_sim_time': True}],
         condition=IfCondition(launch_rviz)
     )
 

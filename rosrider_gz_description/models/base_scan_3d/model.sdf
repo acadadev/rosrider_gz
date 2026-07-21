@@ -42,10 +42,10 @@
                     <max_angle>3.14159</max_angle>
                   </horizontal>
                   <vertical>
-                    <samples>32</samples>
+                    <samples>64</samples>
                     <resolution>1</resolution>
-                    <min_angle>-0.7</min_angle>
-                    <max_angle>0.7</max_angle>
+                    <min_angle>-0.3</min_angle>
+                    <max_angle>0.3</max_angle>
                   </vertical>
                 </scan>
                 <range>

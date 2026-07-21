@@ -3,7 +3,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler
 from launch.conditions import IfCondition, UnlessCondition
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -21,7 +21,7 @@ def generate_launch_description():
     pkg_rosrider_node = get_package_share_directory('rosrider_node')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    use_ukf = LaunchConfiguration('use_ukf', default='false')
+    use_ukf = LaunchConfiguration('use_ukf')
 
     twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
@@ -36,7 +36,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, 'worlds', 'world_ekf.sdf')}'
+                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_ekf.sdf")}'
             }.items(),
     )
 
@@ -49,7 +49,7 @@ def generate_launch_description():
             {'use_sim_time': True},
             {'robot_description': robot_description},
             {'frame_prefix': ''},
-            {'publish_frequency': 20.0}
+            {'publish_frequency': 30.0}
         ]
     )
 
@@ -58,6 +58,7 @@ def generate_launch_description():
        executable='rviz2',
        name='rviz2_world_ekf',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
+       parameters=[{'use_sim_time': True}],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -66,7 +67,8 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_ekf_bridge.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local'
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'use_sim_time': True
         }],
         output='screen'
     )
@@ -123,7 +125,7 @@ def generate_launch_description():
             '--reqtype', 'gz.msgs.EntityFactory',
             '--reptype', 'gz.msgs.Boolean',
             '--timeout', '5000',
-            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: 0.0, y: 0.0, z: 0.01}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
+            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", pose: {{position: {{x: 0, y: 0, z: 0.0}}, orientation: {{x: 0, y: 0, z: 0, w: 1}}}}'
         ],
         output='screen'
     )

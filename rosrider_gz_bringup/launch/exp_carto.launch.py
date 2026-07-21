@@ -15,7 +15,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_bringup, 'launch', 'world_willow_ekf.launch.py')
         ),
-        launch_arguments={'launch_rviz': 'False'}.items()
+        launch_arguments={'launch_rviz': 'false'}.items()
     )
 
     cartosim_launch = IncludeLaunchDescription(
@@ -23,16 +23,16 @@ def generate_launch_description():
             os.path.join(pkg_cartographer, 'launch', 'cartographer.launch.py')
         ),
         launch_arguments={
-            'use_sim_time': 'True',
-            'launch_rviz': 'False'
+            'use_sim_time': 'true',
+            'launch_rviz': 'false'
         }.items()
     )
 
     nav2sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_nav, 'launch', 'bringup_nav2.launch.py')
+            os.path.join(pkg_nav, 'launch', 'rosrider_nav_gazebo.launch.py')
         ),
-        launch_arguments={'use_sim_time': 'True'}.items()
+        launch_arguments={'use_sim_time': 'true'}.items()
     )
 
     rviz_launch = IncludeLaunchDescription(
@@ -40,7 +40,7 @@ def generate_launch_description():
             os.path.join(pkg_nav2_bringup, 'launch', 'rviz_launch.py')
         ),
         launch_arguments={
-            'rviz_config': '/home/ros/nav2_default_view.rviz'
+            'rviz_config': os.path.join(pkg_nav2_bringup, 'rviz', 'nav2_default_view.rviz')
         }.items()
     )
 

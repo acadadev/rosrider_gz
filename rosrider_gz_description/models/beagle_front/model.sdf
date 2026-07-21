@@ -442,5 +442,26 @@
     </axis>
   </joint>
 
+  <joint name="scan_joint" type="fixed">
+    <parent>front_link</parent>
+    <child>base_scan_3d</child>
+    <axis>
+      <xyz>0 0 1</xyz>
+    </axis>
+  </joint>
+  <include merge="true">
+    <uri>package://rosrider_gz_description/models/base_scan_3d</uri>
+    <pose relative_to="front_link">0 0 0.1 0 0 0</pose>
+  </include>
+
+  <joint name="imu_joint" type="fixed">
+    <parent>front_link</parent>
+    <child>imu_link</child>
+  </joint>
+  <include merge="true">
+    <uri>package://rosrider_gz_description/models/imu_link</uri>
+    <pose relative_to="front_link">0.085 0 0 0 0 0</pose>
+  </include>
+
 </model>
 </sdf>

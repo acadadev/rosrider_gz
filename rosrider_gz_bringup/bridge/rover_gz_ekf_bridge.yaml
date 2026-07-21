@@ -19,7 +19,7 @@
   direction: GZ_TO_ROS
 
 - ros_topic_name: "/odometry/ground_truth"
-  gz_topic_name: "/model/beagle/world_odometry"
+  gz_topic_name: "/model/rover/world_odometry"
   ros_type_name: "nav_msgs/msg/Odometry"
   gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS

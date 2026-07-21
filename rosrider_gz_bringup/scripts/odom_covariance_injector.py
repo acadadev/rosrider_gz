@@ -4,7 +4,6 @@ import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
 
-
 class OdomCovarianceInjector(Node):
     def __init__(self):
         super().__init__('odom_covariance_injector')
@@ -53,7 +52,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

@@ -46,7 +46,8 @@ def generate_launch_description():
         parameters=[
             {'use_sim_time': True},
             {'robot_description': robot_description},
-            {'frame_prefix': ''}
+            {'frame_prefix': ''},
+            {'publish_frequency': 30.0}
         ]
     )
 
@@ -55,6 +56,7 @@ def generate_launch_description():
        executable='rviz2',
        name='rviz2_world_willow',
        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'simulation.rviz')],
+       parameters=[{'use_sim_time': True}],
        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
@@ -63,7 +65,8 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_rosrider_gz_bringup, 'bridge', f'{ROBOT_MODEL}_gz_bridge.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local'
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'use_sim_time': True
         }],
         output='screen'
     )
@@ -130,7 +133,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        DeclareLaunchArgument('launch_rviz', default_value='true', description='Open RVIZ'),
+        DeclareLaunchArgument('launch_rviz', default_value='true'),
         gz_sim,
         bridge,
         spawn_robot_after_bridge,
