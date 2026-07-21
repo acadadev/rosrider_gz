@@ -82,7 +82,7 @@ ukf_local_node:
 
         initial_estimate_covariance: [1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4]
 
-        dynamic_process_noise_covariance: true # TODO: some should be true, others should be false
+        dynamic_process_noise_covariance: true
 
         alpha: 0.001
         kappa: 0.0

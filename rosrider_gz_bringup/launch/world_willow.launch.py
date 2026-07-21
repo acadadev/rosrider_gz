@@ -11,6 +11,8 @@ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 
 from launch_ros.actions import Node
 
+# TODO put bot in correct place in willow
+
 def generate_launch_description():
 
     ROBOT_MODEL = os.environ['ROBOT_MODEL']
