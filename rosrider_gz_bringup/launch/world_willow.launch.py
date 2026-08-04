@@ -11,7 +11,9 @@ from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 
 from launch_ros.actions import Node
 
-# TODO put bot in correct place in willow
+# TODO beagle and others
+# TODO base_link trick on rover
+# TODO in carto, issue of tf should not be pub by ekf
 
 def generate_launch_description():
 

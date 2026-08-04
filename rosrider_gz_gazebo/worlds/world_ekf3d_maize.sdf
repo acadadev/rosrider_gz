@@ -1,0 +1,1812 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="default">
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+
+    <physics name="10ms" type="ignored">
+      <max_step_size>0.01</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <light type="directional" name="sun">
+      <cast_shadows>0</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <scene>
+      <!--
+      <sky>
+        <clouds>
+          <speed>12</speed>
+        </clouds>
+      </sky>
+      -->
+      <grid>false</grid>
+    </scene>
+
+    <model name="heightmap">
+      <static>true</static>
+      <link name="link">
+        <visual name="ground_plane">
+          <geometry>
+            <heightmap>
+              <use_terrain_paging>false</use_terrain_paging>
+              <texture>
+                <diffuse>model://materials/textures/grass_color.jpg</diffuse>
+                <normal>model://materials/textures/grass_normal.jpg</normal>
+                <size>4</size>
+              </texture>
+              <texture>
+                <diffuse>model://materials/textures/dirt_diffusespecular.png</diffuse>
+                <normal>model://materials/textures/flat_normal.png</normal>
+                <size>1</size>
+              </texture>
+              <!-- <texture>
+                <diffuse>model://materials/textures/grass_color.jpg</diffuse>
+                <normal>model://materials/textures/grass_normal.jpg</normal>
+                <size>4</size>
+              </texture> -->
+              <!-- Without this unused 3. texture the blend between the first 2 doesn"t work -->
+              <texture>
+                <diffuse>model://materials/textures/fungus_diffusespecular.png</diffuse>
+                <normal>model://materials/textures/flat_normal.png</normal>
+                <size>1</size>
+              </texture>
+              <blend>
+                <min_height>0.2</min_height>
+                <fade_dist>0.05</fade_dist>
+              </blend>
+              <!-- <blend>
+                <min_height>0.30000000000000004</min_height>
+                <fade_dist>0.05</fade_dist>
+              </blend> -->
+              <!-- Without this unused 3. texture the blend between the first 2 doesn"t work -->
+              <blend>
+                <min_height>4</min_height>
+                <fade_dist>5</fade_dist>
+              </blend>
+              <uri>assets/virtual_maize_field_heightmap.png</uri>
+              <size>17.6 17.6 0.4</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </visual>
+        <collision name="collision">
+          <geometry>
+            <heightmap>
+              <uri>assets/virtual_maize_field_heightmap.png</uri>
+              <size>17.6 17.6 0.4</size>
+              <pos>0 0 0</pos>
+            </heightmap>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.266628005834105 -5.939527974823784 0.341971420855149 0.0 0.0 2.5577462577840833</pose>
+      <name>maize_02_0000</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.302640021969621 -5.4891671422557575 0.32727066933653837 0.0 0.0 4.9811583270771305</pose>
+      <name>maize_02_0001</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-6.283124621354638 -5.324529302012012 0.3190097394771927 0.0 0.0 4.3948937079172055</pose>
+      <name>maize_01_0002</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.2834260178000605 -5.17313176640456 0.3223975258162959 0.0 0.0 4.359864398877877</pose>
+      <name>maize_02_0003</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-6.283654704294025 -5.013974625704517 0.3085701619236095 0.0 0.0 3.049013722962839</pose>
+      <name>maize_01_0004</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-6.2726997215265525 -4.830750988809965 0.3257266516668201 0.0 0.0 5.462556495977539</pose>
+      <name>maize_01_0005</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.262835324304763 -4.690811772951027 0.3171020073209052 0.0 0.0 1.3631898213780158</pose>
+      <name>maize_02_0006</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.262018326962256 -4.506381751117495 0.3326542513712597 0.0 0.0 3.1488884464820326</pose>
+      <name>maize_02_0007</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.232753281711276 -4.328028992623548 0.3425276880621894 0.0 0.0 5.438388492878855</pose>
+      <name>maize_02_0008</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-6.2162651191930065 -4.192401957052842 0.34114428353696213 0.0 0.0 5.729170024531462</pose>
+      <name>maize_01_0009</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.209903624277083 -4.051090202581028 0.3370931317944374 0.0 0.0 3.888333129470031</pose>
+      <name>maize_02_0010</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-6.187978504599961 -3.8947177329936227 0.344400098898578 0.0 0.0 2.9110612517392456</pose>
+      <name>maize_01_0011</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.137292660458948 -3.582098435633355 0.3417087913268226 0.0 0.0 6.092069289287202</pose>
+      <name>maize_02_0012</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.089650832005068 -3.398835301894248 0.3546723582480211 0.0 0.0 4.8623283256106085</pose>
+      <name>maize_02_0013</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-6.068651437249848 -3.1895982699571657 0.33053634942563814 0.0 0.0 1.9260034673343809</pose>
+      <name>maize_02_0014</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.998505354709908 -3.020674881857494 0.32457781476955355 0.0 0.0 0.5073700383859145</pose>
+      <name>maize_02_0015</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.789447120073329 -2.22588720894088 0.29625282241228373 0.0 0.0 3.725220971038016</pose>
+      <name>maize_02_0016</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.674613900628388 -1.936235362616914 0.2869232037523047 0.0 0.0 4.34254569302519</pose>
+      <name>maize_02_0017</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.646697404107125 -1.7926544022895479 0.27850263242035994 0.0 0.0 5.978441427485223</pose>
+      <name>maize_02_0018</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.564059604242944 -1.635363483719259 0.2816731571823243 0.0 0.0 2.922153072446498</pose>
+      <name>maize_01_0019</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.495991395164745 -1.435302610986464 0.3093483732993246 0.0 0.0 1.1126487549467938</pose>
+      <name>maize_02_0020</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.428854027574789 -1.3039812839152798 0.302632119559721 0.0 0.0 4.880880346200413</pose>
+      <name>maize_01_0021</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.374943153679949 -1.139903127472112 0.30686456373173654 0.0 0.0 1.3619041055045076</pose>
+      <name>maize_02_0022</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.301113813947091 -0.9825330375131951 0.3088719938018952 0.0 0.0 5.899113898073014</pose>
+      <name>maize_02_0023</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.215050054412909 -0.8316762835981277 0.3110163195537236 0.0 0.0 0.7676723859220768</pose>
+      <name>maize_01_0024</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.146446641005409 -0.705674509509844 0.322528390586708 0.0 0.0 3.2171641402422595</pose>
+      <name>maize_02_0025</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.070917013184377 -0.5247668535589332 0.3198567003937545 0.0 0.0 2.2361601967771905</pose>
+      <name>maize_02_0026</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.979907422780013 -0.3840319175787739 0.3222439926258469 0.0 0.0 3.396445661536076</pose>
+      <name>maize_02_0027</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.933315131558402 -0.27118283475305544 0.3226455027313068 0.0 0.0 4.696246793551341</pose>
+      <name>maize_02_0028</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.839987584523984 -0.10782789629889038 0.3174417367101355 0.0 0.0 4.915997146340581</pose>
+      <name>maize_02_0029</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.773279800315726 -0.0002438613788909201 0.3188963107117075 0.0 0.0 2.62474415673112</pose>
+      <name>maize_02_0030</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.6824877311691475 0.15586095334324773 0.31295231440864374 0.0 0.0 6.0583124741019185</pose>
+      <name>maize_01_0031</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.586815662260069 0.32376792841850593 0.31558827704199743 0.0 0.0 2.5020517055498965</pose>
+      <name>maize_02_0032</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.495921854283889 0.3988696468876098 0.3104081354715893 0.0 0.0 5.265894365805373</pose>
+      <name>maize_01_0033</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.422734190944293 0.529650730769091 0.3000935916042965 0.0 0.0 3.6713394733217104</pose>
+      <name>maize_01_0034</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.321962356327904 0.6471711931492428 0.29859759386243834 0.0 0.0 3.6625689676155346</pose>
+      <name>maize_02_0035</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.234241943322968 0.7677039508977244 0.3087911562612352 0.0 0.0 0.2777336168892892</pose>
+      <name>maize_02_0036</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.168152409854739 0.8937161927940196 0.307129563359697 0.0 0.0 0.5508957582000993</pose>
+      <name>maize_02_0037</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.055541610959549 1.0384709802112282 0.30003942907151404 0.0 0.0 4.282732479793569</pose>
+      <name>maize_02_0038</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.930966120919328 1.156769604966182 0.2969698371801041 0.0 0.0 1.301981073198976</pose>
+      <name>maize_02_0039</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.854245151287841 1.2908539171561764 0.283005945439132 0.0 0.0 1.8546553260876781</pose>
+      <name>maize_02_0040</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.754048339536029 1.3922909539581971 0.27605472655397006 0.0 0.0 3.535631437915648</pose>
+      <name>maize_02_0041</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.6463986458862343 1.5015425418755763 0.27138963473663485 0.0 0.0 4.239286781871396</pose>
+      <name>maize_01_0042</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.570807886339577 1.6246111590711323 0.28284985806084717 0.0 0.0 0.004387120480077456</pose>
+      <name>maize_02_0043</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.4359821885001867 1.7688922652133912 0.27957141931250185 0.0 0.0 3.650726730887649</pose>
+      <name>maize_02_0044</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.3097530794324803 1.8748617056596804 0.2741374594177111 0.0 0.0 6.1747902075759376</pose>
+      <name>maize_01_0045</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.207524575793604 1.9821153344992128 0.2686205948444926 0.0 0.0 0.24587712234651335</pose>
+      <name>maize_02_0046</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.084870681780876 2.08712176764263 0.2733314346906965 0.0 0.0 2.9701641018899325</pose>
+      <name>maize_02_0047</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.9718280925070544 2.205347495812484 0.2804331063306771 0.0 0.0 3.767468181851827</pose>
+      <name>maize_01_0048</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.8622600118724186 2.315938121378638 0.28578182022415455 0.0 0.0 0.8392906615077942</pose>
+      <name>maize_01_0049</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.7518612276905787 2.38681777939321 0.28406273612553046 0.0 0.0 5.631291545341957</pose>
+      <name>maize_01_0050</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.6718161569357175 2.483540143986186 0.28434819342317946 0.0 0.0 0.7797565246307705</pose>
+      <name>maize_01_0051</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.541822673835698 2.575585743672116 0.28171537578368727 0.0 0.0 0.46250067880634144</pose>
+      <name>maize_01_0052</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.42229517697973 2.6759475104011514 0.28617107965869404 0.0 0.0 0.9786637686064371</pose>
+      <name>maize_01_0053</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.274786792341275 2.8013039708432625 0.27893817195757065 0.0 0.0 4.045813367421793</pose>
+      <name>maize_01_0054</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.1932266260437183 2.8745633606767225 0.28066189223925386 0.0 0.0 2.6589230479112147</pose>
+      <name>maize_01_0055</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.051616784823941 2.946555191274607 0.28108944467346414 0.0 0.0 4.198739396408669</pose>
+      <name>maize_01_0056</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.9223704007567644 3.0486395757678455 0.26793596695283883 0.0 0.0 6.150731082313445</pose>
+      <name>maize_02_0057</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-1.7604793772001013 3.1679336169414807 0.2582729739846993 0.0 0.0 5.075265219226596</pose>
+      <name>maize_01_0058</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-1.3935839725995123 3.382367102280668 0.2615456183754297 0.0 0.0 4.022202226202289</pose>
+      <name>maize_01_0059</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.2940124290533033 3.4517224148853405 0.27015370160527635 0.0 0.0 2.737262099001013</pose>
+      <name>maize_02_0060</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.1193554122380946 3.5078710779064135 0.27104491908445383 0.0 0.0 1.0777298082225752</pose>
+      <name>maize_02_0061</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.9760207294710594 3.58539689919807 0.2637027215807972 0.0 0.0 5.213924302264969</pose>
+      <name>maize_01_0062</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.8217695972561845 3.6528906023608005 0.2576142902104465 0.0 0.0 0.29948577084923406</pose>
+      <name>maize_02_0063</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.677497675095682 3.737189303458951 0.24793603225014943 0.0 0.0 2.4016854621039436</pose>
+      <name>maize_02_0064</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.502258500589982 3.7909825941139648 0.257445282616705 0.0 0.0 3.7300130429116933</pose>
+      <name>maize_01_0065</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.4007595442427972 3.8572739820440933 0.26158805472469965 0.0 0.0 2.0969826487359304</pose>
+      <name>maize_02_0066</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.24002667638468794 3.903811570182752 0.25768710569455394 0.0 0.0 1.1858885447418892</pose>
+      <name>maize_01_0067</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.08381136872366195 3.9597806162049043 0.24355162613952316 0.0 0.0 1.7691871363291745</pose>
+      <name>maize_02_0068</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.03909972541270719 3.986363485512795 0.23848202357917103 0.0 0.0 4.041693289015768</pose>
+      <name>maize_02_0069</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.22465164217942507 4.039968128472037 0.25091117643755734 0.0 0.0 1.9164293075157033</pose>
+      <name>maize_01_0070</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.37698710884741543 4.080671580292869 0.2445258923461694 0.0 0.0 1.6678963031778107</pose>
+      <name>maize_02_0071</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.5155397652628431 4.123041138608912 0.24270773035978227 0.0 0.0 2.23570246088439</pose>
+      <name>maize_01_0072</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.6383054687380281 4.169885749181102 0.2431788604387608 0.0 0.0 3.472902227327676</pose>
+      <name>maize_01_0073</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.8109733655830713 4.178813592140973 0.24122659589251905 0.0 0.0 4.832393853853104</pose>
+      <name>maize_02_0074</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.9765931316503427 4.231358388645091 0.2493439207270993 0.0 0.0 5.522397559642204</pose>
+      <name>maize_01_0075</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.1593098037990581 4.23538836380564 0.25512999443905215 0.0 0.0 3.3366593384207723</pose>
+      <name>maize_02_0076</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.2998639747666865 4.280719688779916 0.2601713206415497 0.0 0.0 1.0155607063825027</pose>
+      <name>maize_01_0077</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.4842044268817347 4.273546145949627 0.24629509109021047 0.0 0.0 5.754768568476269</pose>
+      <name>maize_01_0078</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.6638609389556953 4.287108947698998 0.2648014525861163 0.0 0.0 2.26077330042178</pose>
+      <name>maize_01_0079</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.8218659937932282 4.331390919631513 0.25763376452984754 0.0 0.0 1.908889422810193</pose>
+      <name>maize_02_0080</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.9880415780763185 4.333092164274294 0.2451270664321978 0.0 0.0 6.2537556237247856</pose>
+      <name>maize_01_0081</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.1681206876681163 4.329332093125867 0.2529370269795392 0.0 0.0 2.9521624208185933</pose>
+      <name>maize_01_0082</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>2.289339190733367 4.355652694518364 0.25567896409852964 0.0 0.0 4.817923155338931</pose>
+      <name>maize_02_0083</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>2.4559352712581575 4.347003541843332 0.2556273026247604 0.0 0.0 4.6921613027220355</pose>
+      <name>maize_02_0084</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>2.610326467434019 4.350983488824353 0.2623589194032904 0.0 0.0 2.914195121377745</pose>
+      <name>maize_02_0085</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>2.765894277688103 4.346290572328785 0.260959604241681 0.0 0.0 1.277139373743234</pose>
+      <name>maize_02_0086</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.9201071445264652 4.384667281380995 0.2665612597074416 0.0 0.0 4.637683481367146</pose>
+      <name>maize_01_0087</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.050828831383294 4.402935759714612 0.27722989492062594 0.0 0.0 2.1715273646644073</pose>
+      <name>maize_02_0088</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.2305103879734975 4.421212667225927 0.28211833321026164 0.0 0.0 2.066513183395587</pose>
+      <name>maize_02_0089</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.385066518048374 4.464679324798949 0.2761826983969959 0.0 0.0 3.7413883463046536</pose>
+      <name>maize_01_0090</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.489160272829716 4.487914693124653 0.2805849138167977 0.0 0.0 0.40599728468615975</pose>
+      <name>maize_01_0091</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.646785090175296 4.55895981272133 0.2796277026180965 0.0 0.0 3.8075959031026207</pose>
+      <name>maize_02_0092</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.782484291066007 4.611739868300182 0.27732652162394694 0.0 0.0 5.1905294955385095</pose>
+      <name>maize_01_0093</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.087390668148995 4.746206590882357 0.2860597926003788 0.0 0.0 6.133726274673515</pose>
+      <name>maize_02_0094</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.239903230456333 4.823387513877536 0.29063301172813044 0.0 0.0 2.0764944635744484</pose>
+      <name>maize_01_0095</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.385897700181889 4.940404138280183 0.27897716620558083 0.0 0.0 4.000320502763669</pose>
+      <name>maize_02_0096</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.508972083322144 5.047682852986487 0.26642410427775914 0.0 0.0 0.26206073796736357</pose>
+      <name>maize_01_0097</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.643301808022882 5.132774073199469 0.26494861611625 0.0 0.0 6.07656091957128</pose>
+      <name>maize_01_0098</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.7535517919096755 5.197929278724139 0.2624616066113262 0.0 0.0 3.6953009620320385</pose>
+      <name>maize_01_0099</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.890385839189161 5.306601301738434 0.25632603079415645 0.0 0.0 4.625927769874156</pose>
+      <name>maize_02_0100</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.02085319582244 5.391620849099821 0.2429819257218868 0.0 0.0 1.2389908513955061</pose>
+      <name>maize_01_0101</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.152413565018286 5.501105356166255 0.24105495031830035 0.0 0.0 1.0248668515794774</pose>
+      <name>maize_01_0102</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.268173002377575 5.591083625497019 0.23807882145090078 0.0 0.0 2.610312608601576</pose>
+      <name>maize_01_0103</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.405941625782756 5.650632987877115 0.25059551573670025 0.0 0.0 4.246206315950002</pose>
+      <name>maize_02_0104</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.516194018849774 5.745749391191579 0.2529881165490059 0.0 0.0 3.459550639221378</pose>
+      <name>maize_01_0105</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.663051503743491 5.847382100140125 0.2660567297460426 0.0 0.0 2.0448698122528266</pose>
+      <name>maize_02_0106</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.792789974426974 5.922340474823784 0.2770122452535073 0.0 0.0 5.101979256871183</pose>
+      <name>maize_02_0107</name>
+      <static>false</static>
+    </include> 
+     
+    <!--
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.545154247415095 -5.895562542961674 0.3357836030419578 0.0 0.0 0.07200606234386382</pose>
+      <name>maize_01_0108</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.543261340552768 -5.761015660588052 0.32103832932840703 0.0 0.0 4.57235473715061</pose>
+      <name>maize_01_0109</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.543913341961702 -5.612380530447497 0.3131139688331995 0.0 0.0 5.690455201350002</pose>
+      <name>maize_02_0110</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.525745582188049 -5.325738188585238 0.3179962873314843 0.0 0.0 2.836038283071773</pose>
+      <name>maize_01_0111</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.550904965529855 -5.213830678970889 0.31512757875431796 0.0 0.0 1.5736404336889611</pose>
+      <name>maize_01_0112</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.530329242481165 -5.045250382733692 0.3136381068100058 0.0 0.0 1.4404466595305214</pose>
+      <name>maize_01_0113</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.5370672920722495 -4.902377549323242 0.31299841503963616 0.0 0.0 0.016659677807371532</pose>
+      <name>maize_02_0114</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.520738772746301 -4.754011365582545 0.30936499634343034 0.0 0.0 3.734989785698047</pose>
+      <name>maize_02_0115</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.505619849567277 -4.613097139495072 0.3160177397225743 0.0 0.0 1.65894477737516</pose>
+      <name>maize_02_0116</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.495954093234126 -4.450047877538645 0.32211241517669187 0.0 0.0 0.785473501809822</pose>
+      <name>maize_01_0117</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.4550588581992345 -4.279209251664355 0.32325367383965703 0.0 0.0 3.2613585781564973</pose>
+      <name>maize_01_0118</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.429968520695059 -3.9508604267226834 0.3465014962897418 0.0 0.0 4.83745962709801</pose>
+      <name>maize_01_0119</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.392045472004025 -3.8105795187278266 0.3352794136433599 0.0 0.0 3.5570729428900743</pose>
+      <name>maize_02_0120</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.370552572890594 -3.642373354506071 0.33156057167701447 0.0 0.0 3.7679506163230188</pose>
+      <name>maize_01_0121</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.338137053070101 -3.4774531185231403 0.3374460151192047 0.0 0.0 2.2449243019021696</pose>
+      <name>maize_01_0122</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.305512761940068 -3.3660451040106083 0.32815791256925614 0.0 0.0 3.0991141365807624</pose>
+      <name>maize_02_0123</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.2834125352873285 -3.1930137364807925 0.33754266921939585 0.0 0.0 5.63911702005196</pose>
+      <name>maize_02_0124</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.259143800542414 -3.0514415224189344 0.3342599003333863 0.0 0.0 4.6013492935690925</pose>
+      <name>maize_01_0125</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.184333237688901 -2.9130134002479284 0.32036432942222365 0.0 0.0 0.7612903492239429</pose>
+      <name>maize_02_0126</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.181829554529693 -2.7615993991380305 0.31815031673918726 0.0 0.0 4.534912865886361</pose>
+      <name>maize_02_0127</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-5.101639753803688 -2.5702785362001923 0.310381430962549 0.0 0.0 3.9637021038856197</pose>
+      <name>maize_02_0128</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-5.0391637524413575 -2.389131881813027 0.30972935720497885 0.0 0.0 3.301062885115533</pose>
+      <name>maize_01_0129</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.956511966488274 -2.087455022078599 0.3021117821178746 0.0 0.0 6.135562714872888</pose>
+      <name>maize_02_0130</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.875089527726888 -1.9283768908130783 0.3130132128332408 0.0 0.0 2.777574267758938</pose>
+      <name>maize_02_0131</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.823129395331462 -1.7907570881646062 0.3059973976314136 0.0 0.0 4.405165284704853</pose>
+      <name>maize_02_0132</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.632647907301295 -1.3333652510152125 0.3216064563797365 0.0 0.0 1.1080897211632605</pose>
+      <name>maize_02_0133</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.563615064047657 -1.1653030190125528 0.31202252784204804 0.0 0.0 2.7884191258323305</pose>
+      <name>maize_02_0134</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.491717490328729 -1.0379534470201628 0.31530265780520983 0.0 0.0 0.6432070501049916</pose>
+      <name>maize_01_0135</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.4145191896308615 -0.8802465420562695 0.3211350354847675 0.0 0.0 3.318960098981871</pose>
+      <name>maize_01_0136</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-4.3299776063389395 -0.7492445329037041 0.32155651512362604 0.0 0.0 1.3389440611313368</pose>
+      <name>maize_02_0137</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.249193839730153 -0.6304001208670209 0.3158352667010571 0.0 0.0 3.4566139412170473</pose>
+      <name>maize_01_0138</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.177322437253493 -0.498262964926038 0.30695592238238567 0.0 0.0 0.13285185481535303</pose>
+      <name>maize_01_0139</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.13469491840599 -0.37536053344175874 0.3094144204313266 0.0 0.0 1.4727741982383034</pose>
+      <name>maize_01_0140</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-4.023986042743514 -0.23731121916402104 0.3175854743330615 0.0 0.0 1.500715031896957</pose>
+      <name>maize_01_0141</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.9384345493123205 -0.11526700604753852 0.3146824964470614 0.0 0.0 0.8388772085290483</pose>
+      <name>maize_02_0142</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-3.8558386919145895 0.02434077530062435 0.3062880929439115 0.0 0.0 4.739798085646696</pose>
+      <name>maize_02_0143</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.7645423673742773 0.16634893872307116 0.2888228902023166 0.0 0.0 0.9401665190174119</pose>
+      <name>maize_01_0144</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.6638179727420925 0.2953799454280219 0.28251833366023593 0.0 0.0 0.5314570215835224</pose>
+      <name>maize_01_0145</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.561564374949418 0.4386073809694306 0.2748823097412766 0.0 0.0 3.8666492212944727</pose>
+      <name>maize_01_0146</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.4743347239137248 0.535898159879417 0.26811938402131136 0.0 0.0 1.7374534395280679</pose>
+      <name>maize_01_0147</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-3.3911652779683963 0.6710866538909983 0.2681156838763837 0.0 0.0 5.344873263362155</pose>
+      <name>maize_01_0148</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.97232965403028 1.1448498955175295 0.2563951865875835 0.0 0.0 4.343205422578814</pose>
+      <name>maize_02_0149</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.8722897355244434 1.2546475976499727 0.2542620439369116 0.0 0.0 5.776082408882378</pose>
+      <name>maize_02_0150</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.745428804563246 1.382515272788533 0.24827714328292383 0.0 0.0 3.7003485229449615</pose>
+      <name>maize_01_0151</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.6469349607890367 1.5043329682231186 0.25833567725407786 0.0 0.0 5.148676555336043</pose>
+      <name>maize_02_0152</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.498944615492487 1.613127387355011 0.26181587514767285 0.0 0.0 5.530134750903356</pose>
+      <name>maize_02_0153</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.402839323995956 1.7129905889017378 0.2687968340080206 0.0 0.0 3.7230826751666557</pose>
+      <name>maize_01_0154</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.2745175063185874 1.8192614916585959 0.2610418766826099 0.0 0.0 5.329799057017078</pose>
+      <name>maize_02_0155</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-2.148866089044999 1.9193716802732663 0.25792044104554046 0.0 0.0 4.672408775010992</pose>
+      <name>maize_02_0156</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-2.0391632289628623 2.0184897510637763 0.26093039758224795 0.0 0.0 1.5921764777818106</pose>
+      <name>maize_01_0157</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-1.904706466620574 2.154230798543031 0.2613338090078547 0.0 0.0 4.969177747445846</pose>
+      <name>maize_01_0158</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.760175335697557 2.2410392055650803 0.2561640785072348 0.0 0.0 3.83848495281077</pose>
+      <name>maize_02_0159</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-1.6314568311702515 2.3499916661232696 0.2591551182085844 0.0 0.0 4.214243265928938</pose>
+      <name>maize_01_0160</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.5088177987679525 2.4225981158087286 0.2603001181749202 0.0 0.0 4.394475371266155</pose>
+      <name>maize_02_0161</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.3718071389848772 2.525201974695392 0.2604102483667076 0.0 0.0 4.955708528564771</pose>
+      <name>maize_02_0162</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-1.2523016466305437 2.5889844393554995 0.2612188457633017 0.0 0.0 6.184688015174078</pose>
+      <name>maize_01_0163</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-1.10125533021195 2.6777799053668616 0.2634475774922993 0.0 0.0 4.621732439687068</pose>
+      <name>maize_02_0164</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.963180542129974 2.757658781691841 0.2639375561093651 0.0 0.0 1.44026853470652</pose>
+      <name>maize_01_0165</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.8132515949648453 2.833377773180999 0.2589074590024107 0.0 0.0 4.398798049016169</pose>
+      <name>maize_02_0166</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.681145304149332 2.912838016096803 0.26462851077609656 0.0 0.0 1.4305539742808449</pose>
+      <name>maize_01_0167</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.4939848847726312 2.9684499111796594 0.2588433287472785 0.0 0.0 1.81498806240007</pose>
+      <name>maize_02_0168</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.3559240602955505 3.0400916486379153 0.2462782640442358 0.0 0.0 6.176804925834454</pose>
+      <name>maize_02_0169</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>-0.2558902771922876 3.0803035309021016 0.24861664170943054 0.0 0.0 0.4210143925794021</pose>
+      <name>maize_01_0170</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>-0.12668547275670577 3.1580626099133493 0.23791974634870244 0.0 0.0 5.330660055902488</pose>
+      <name>maize_02_0171</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.05810996605111214 3.1944411462467617 0.23688552009225405 0.0 0.0 1.4912626588169813</pose>
+      <name>maize_02_0172</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.20759629598745394 3.256881585937858 0.23808551621694232 0.0 0.0 2.9478820197394824</pose>
+      <name>maize_01_0173</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>0.3385103589533413 3.284865902075495 0.24361219741464138 0.0 0.0 4.485291223320439</pose>
+      <name>maize_01_0174</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.44908386646983195 3.338310954423841 0.2390543523105822 0.0 0.0 5.736847091492122</pose>
+      <name>maize_02_0175</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.5998725829269296 3.3800539767110465 0.23389242821058343 0.0 0.0 1.3024302582133485</pose>
+      <name>maize_02_0176</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.7023348078196501 3.408319668078674 0.23118019061757683 0.0 0.0 1.973360045025925</pose>
+      <name>maize_02_0177</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>0.8918598458920777 3.4391695976040726 0.2261687298248233 0.0 0.0 4.411166151902425</pose>
+      <name>maize_02_0178</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.0228544831919442 3.463156609874604 0.2355457073617843 0.0 0.0 0.5880622581765508</pose>
+      <name>maize_01_0179</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>1.1709655445939362 3.4961641906952217 0.2336756424578951 0.0 0.0 5.236283115885852</pose>
+      <name>maize_01_0180</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.3462813809770282 3.522321824247941 0.2451332822044873 0.0 0.0 3.932048025496366</pose>
+      <name>maize_02_0181</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.4856746939137981 3.5483900149051717 0.23337949904103247 0.0 0.0 3.7775326268448177</pose>
+      <name>maize_02_0182</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.6677082962291394 3.559879705260169 0.23500932710036745 0.0 0.0 1.324581667361922</pose>
+      <name>maize_02_0183</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>1.877393580744027 3.5529556512936704 0.22215279154177736 0.0 0.0 0.7970609474918272</pose>
+      <name>maize_02_0184</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.030213712636055 3.5778593532757963 0.22345086418491933 0.0 0.0 5.10123781000239</pose>
+      <name>maize_01_0185</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.3489283047128673 3.600742908563383 0.22517661592267812 0.0 0.0 5.600312592609263</pose>
+      <name>maize_01_0186</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>2.5119387179482295 3.6092286634533686 0.23459358195468394 0.0 0.0 3.70202052531412</pose>
+      <name>maize_02_0187</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.657261846262097 3.591559540544784 0.250029441070647 0.0 0.0 5.307940795103948</pose>
+      <name>maize_01_0188</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.809195911432605 3.6129425336589645 0.24819041125144442 0.0 0.0 5.953021729071506</pose>
+      <name>maize_01_0189</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>2.9576993373111886 3.639984340985155 0.25812333142609994 0.0 0.0 4.921494268722227</pose>
+      <name>maize_01_0190</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.113598952278494 3.6250836047762363 0.25142122686506124 0.0 0.0 6.162555049937659</pose>
+      <name>maize_01_0191</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.2764806464748464 3.6680950280874374 0.2576849519086935 0.0 0.0 2.48171211232529</pose>
+      <name>maize_02_0192</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.4432271924958275 3.702425561014694 0.25077063317995024 0.0 0.0 0.4227352407071779</pose>
+      <name>maize_01_0193</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.630733747669094 3.7442891986529148 0.2550957075898155 0.0 0.0 2.5450292910018746</pose>
+      <name>maize_02_0194</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>3.798175414990361 3.810231547456196 0.24821298613910603 0.0 0.0 2.445930119750246</pose>
+      <name>maize_02_0195</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>3.9420904566829194 3.8542666026866677 0.2569381462295412 0.0 0.0 6.275752955307994</pose>
+      <name>maize_01_0196</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.108718865357503 3.9189221643898318 0.2667210927508885 0.0 0.0 1.6475272447667884</pose>
+      <name>maize_01_0197</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.260385516040174 4.003881889137711 0.25438002763149464 0.0 0.0 1.0616395486395989</pose>
+      <name>maize_01_0198</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.3831112212255405 4.084349894910705 0.2550010721454067 0.0 0.0 1.231812098839324</pose>
+      <name>maize_01_0199</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.547672217356297 4.168705900732382 0.25190875393854467 0.0 0.0 3.8437031988615082</pose>
+      <name>maize_02_0200</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.6785766666540525 4.241232190907375 0.25123015375472296 0.0 0.0 4.044353293832007</pose>
+      <name>maize_02_0201</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>4.818970385319146 4.327377230252466 0.2602700646369487 0.0 0.0 3.1621604890692483</pose>
+      <name>maize_01_0202</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>4.947341667104734 4.42605754996265 0.2555194050833818 0.0 0.0 5.209833849988971</pose>
+      <name>maize_02_0203</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.087311231431864 4.531540322730896 0.2522283537414855 0.0 0.0 6.094830785513803</pose>
+      <name>maize_01_0204</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.194726594743523 4.6053949918214645 0.25975987333772127 0.0 0.0 4.9010595719762025</pose>
+      <name>maize_01_0205</name>
+      <static>false</static>
+    </include> 
+     
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.345854595333252 4.7209457582185745 0.24888058923227582 0.0 0.0 3.8514132355860466</pose>
+      <name>maize_01_0206</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.49965065161477 4.794215515341433 0.23757366274846894 0.0 0.0 5.035955133621659</pose>
+      <name>maize_02_0207</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.657274456419028 4.925305009969918 0.24399479354940468 0.0 0.0 0.45462788289757355</pose>
+      <name>maize_02_0208</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>5.796672990381767 5.015614777382439 0.2563979813602676 0.0 0.0 3.2084362276784706</pose>
+      <name>maize_02_0209</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>5.894593683321569 5.099106737094953 0.2655878113672901 0.0 0.0 0.6895359807005976</pose>
+      <name>maize_01_0210</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>6.02030428828575 5.196188378278631 0.2615522566209247 0.0 0.0 1.139163327214562</pose>
+      <name>maize_02_0211</name>
+      <static>false</static>
+    </include> 
+     
+    <include>
+      <uri>model://maize_01</uri>
+      <pose>6.158134843169625 5.275060431701096 0.26227309127578496 0.0 0.0 5.666249558970141</pose>
+      <name>maize_01_0212</name>
+      <static>false</static>
+    </include> 
+          
+    <include>
+      <uri>model://maize_02</uri>
+      <pose>6.285452521969621 5.3942909857351395 0.2601462159236518 0.0 0.0 1.8373513436276765</pose>
+      <name>maize_02_0213</name>
+      <static>false</static>
+    </include>
+
+    -->
+
+    </world>
+</sdf>

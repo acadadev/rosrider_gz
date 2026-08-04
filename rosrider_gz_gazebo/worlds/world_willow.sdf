@@ -42,7 +42,7 @@
         </include>
 
         <model name="willow_mini">
-          <pose>-2 5 0 0 0 0</pose>
+          <pose>2 6 0 0 0 0</pose>
           <static>1</static>
           <include merge="true">
             <uri>package://rosrider_gz_description/models/willow_mini</uri>
@@ -51,7 +51,7 @@
 
         <model name="box_0">
           <static>true</static>
-          <pose>0 -2 0.4 0 0 0.4</pose>
+          <pose>4 -2 0.4 0 0 0.4</pose>
             <link name="link">
                 <collision name="collision">
                   <geometry>
@@ -71,7 +71,7 @@
         </model>
         <model name="box_1">
           <static>true</static>
-          <pose>-1 -2 0.4 0 0 0.5</pose>
+          <pose>3 -2 0.4 0 0 0.5</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -91,7 +91,7 @@
         </model>
         <model name="box_2">
           <static>true</static>
-          <pose>-2 -2 0.4 0 0 0.6</pose>
+          <pose>2 -2 0.4 0 0 0.6</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -111,7 +111,7 @@
         </model>
         <model name="box_3">
           <static>true</static>
-          <pose>-3 -2 0.4 0 0 0.7</pose>
+          <pose>1 -2 0.4 0 0 0.7</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -131,7 +131,7 @@
         </model>
         <model name="box_4">
           <static>true</static>
-          <pose>-4 -2 0.4 0 0 0.8</pose>
+          <pose>0 -2 0.4 0 0 0.8</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -151,7 +151,7 @@
         </model>
         <model name="box_5">
           <static>true</static>
-          <pose>-4 -1 0.4 0 0 0.9</pose>
+          <pose>0 -1 0.4 0 0 0.9</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -171,7 +171,7 @@
         </model>
         <model name="box_6">
           <static>true</static>
-          <pose>-4 0 0.14 0 0 1.0</pose>
+          <pose>0 1 0.14 0 0 1.0</pose>
           <link name="link">
             <collision name="collision">
               <geometry>
@@ -192,7 +192,7 @@
 
         <include>
             <uri>package://rosrider_gz_description/models/ground_bump</uri>
-            <pose>2 0 0 0 0 0</pose>
+            <pose>6 1 0 0 0 0</pose>
         </include>
 
         <spherical_coordinates>

@@ -50,7 +50,7 @@
                   <resolution>0.01</resolution>
                 </range>
               </lidar>
-              <visualize>true</visualize>
+              <visualize>false</visualize>
           </sensor>
         </link>
     </model>

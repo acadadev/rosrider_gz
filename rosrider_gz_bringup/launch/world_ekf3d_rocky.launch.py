@@ -36,6 +36,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
             launch_arguments={
+                #'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_willow.sdf")}'
                 'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_ekf3d_rocky.sdf")}'
             }.items(),
     )
@@ -79,7 +80,7 @@ def generate_launch_description():
         name='ukf_local_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo3d_skit_odom_imu.yaml'),
+            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ukf_gazebo3d_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
         remappings=[('/odometry/filtered', '/odometry/filtered_local')],
@@ -92,7 +93,7 @@ def generate_launch_description():
         name='ekf_local_node',
         output='screen',
         parameters=[
-            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo3d_skit_odom_imu.yaml'),
+            os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo3d_odom_imu.yaml'),
             {'use_sim_time': True}
         ],
         remappings=[('/odometry/filtered', '/odometry/filtered_local')],

@@ -45,7 +45,7 @@
                     <samples>64</samples>
                     <resolution>1</resolution>
                     <min_angle>-0.3</min_angle>
-                    <max_angle>0.3</max_angle>
+                    <max_angle>0.6</max_angle>
                   </vertical>
                 </scan>
                 <range>
@@ -54,7 +54,7 @@
                   <resolution>0.01</resolution>
                 </range>
               </lidar>
-              <visualize>true</visualize>
+              <visualize>false</visualize>
           </sensor>
         </link>
     </model>

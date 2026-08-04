@@ -3,7 +3,6 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Imu
 
-
 class ImuCovarianceInjector(Node):
 
     def __init__(self):
@@ -34,6 +33,8 @@ class ImuCovarianceInjector(Node):
         #clean_msg.angular_velocity.x = 0.0
         #clean_msg.angular_velocity.y = 0.0
         #clean_msg.angular_velocity.z = 0.0
+
+        # TODO: research base_footprint vs base_link in nav files
 
         self.pub.publish(clean_msg)
 

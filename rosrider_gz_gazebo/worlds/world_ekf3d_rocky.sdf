@@ -34,16 +34,12 @@
             <ambient>1 1 1 1</ambient>
             <background>0.8 0.8 0.8 1</background>
             <shadows>0</shadows>
+            <grid>false</grid>
         </scene>
 
         <include>
-            <uri>package://rosrider_gz_description/models/ground_plane</uri>
-            <pose>0 0 0 0 0 0</pose>
-        </include>
-
-        <include>
             <uri>package://rosrider_gz_description/models/ground_rocky</uri>
-            <pose>0 0 0.0001 0 0 0</pose>
+            <pose>0 0 0 0 0 0</pose>
         </include>
 
         <spherical_coordinates>
