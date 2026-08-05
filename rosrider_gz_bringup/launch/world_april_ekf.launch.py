@@ -25,7 +25,7 @@ def generate_launch_description():
     use_ukf = LaunchConfiguration('use_ukf')
     launch_rviz = LaunchConfiguration('launch_rviz')
 
-    twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
+    twist_mux_config = os.path.join(pkg_rosrider_node, 'param', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
 
     ekf_local_config_path = os.path.join(pkg_rosrider_gz_bringup, 'config', 'ekf_gazebo_odom_imu.yaml')

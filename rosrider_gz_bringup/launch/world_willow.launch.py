@@ -25,7 +25,7 @@ def generate_launch_description():
     pkg_rosrider_node = get_package_share_directory('rosrider_node')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
 
-    twist_mux_config = os.path.join(pkg_rosrider_gz_bringup, 'config', 'twist_mux.yaml')
+    twist_mux_config = os.path.join(pkg_rosrider_node, 'param', 'twist_mux.yaml')
     custom_joy_config = os.path.join(pkg_rosrider_node, 'param', 'f710.config.yaml')
 
     urdf_file = os.path.join(pkg_rosrider_description, 'urdf', f'{ROBOT_MODEL}.urdf')
