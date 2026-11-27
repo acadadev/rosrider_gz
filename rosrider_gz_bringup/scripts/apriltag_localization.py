@@ -45,7 +45,7 @@ class GridLocalizationNode(Node):
         # Noise filtering
         self.declare_parameter('max_detection_distance', 2.2)
         self.declare_parameter('distance_weight_power', 2.0)
-        self.declare_parameter('tilt_threshold_rad', 0.26)    # ~15 degrees
+        self.declare_parameter('tilt_threshold_rad', 0.26)    #
         self.declare_parameter('smoothing_alpha', 0.6)        # EMA coefficient
 
         # Staleness watchdog

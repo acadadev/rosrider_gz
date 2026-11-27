@@ -68,20 +68,20 @@ class AbsoluteWaypointExecutor(Node):
         self.waypoint_timeout_sec = self.declare_parameter('waypoint_timeout_sec', 30.0).value
 
         # Angular Parameters (HEADING)
-        self.turn_min = self.declare_parameter('turn_min', 0.1).value
-        self.turn_max = self.declare_parameter('turn_max', 0.785).value
+        self.turn_min = self.declare_parameter('turn_min', 0.785).value
+        self.turn_max = self.declare_parameter('turn_max', 2.0).value
         self.turn_gain = self.declare_parameter('turn_gain', 1.0).value
         self.turn_tolerance = math.radians(self.declare_parameter('turn_tolerance_deg', 2.0).value)
-        self.turn_recovery = self.declare_parameter('turn_recovery', -0.392).value
+        self.turn_recovery = self.declare_parameter('turn_recovery', -0.785).value
 
         # Linear Parameters (POINT)
-        self.linear_min = self.declare_parameter('linear_min', 0.05).value
-        self.linear_max = self.declare_parameter('linear_max', 0.3).value
-        self.linear_accel = self.declare_parameter('linear_accel', 0.05).value
+        self.linear_min = self.declare_parameter('linear_min', 0.1).value
+        self.linear_max = self.declare_parameter('linear_max', 0.2).value
+        self.linear_accel = self.declare_parameter('linear_accel', 0.1).value
         self.linear_decel = self.declare_parameter('linear_decel', 0.1).value
         self.linear_xy_tolerance = self.declare_parameter('linear_xy_tolerance', 0.1).value
         self.linear_heading_gain = self.declare_parameter('linear_heading_gain', 2.4).value
-        self.linear_max_angular_correction = self.declare_parameter('linear_max_angular_correction', 0.392).value
+        self.linear_max_angular_correction = self.declare_parameter('linear_max_angular_correction', 0.785).value
         self.linear_heading_throttle_angle = math.radians(self.declare_parameter('linear_heading_throttle_angle_deg', 15.0).value)
 
         # Shared Tracking States

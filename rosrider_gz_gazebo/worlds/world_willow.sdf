@@ -49,6 +49,7 @@
           </include>
         </model>
 
+        <!--
         <model name="box_0">
           <static>true</static>
           <pose>4 -2 0.4 0 0 0.4</pose>
@@ -189,12 +190,11 @@
             </visual>
           </link>
         </model>
-
         <include>
             <uri>package://rosrider_gz_description/models/ground_bump</uri>
             <pose>6 1 0 0 0 0</pose>
         </include>
-
+        -->
         <spherical_coordinates>
             <surface_model>EARTH_WGS84</surface_model>
             <latitude_deg>0</latitude_deg>

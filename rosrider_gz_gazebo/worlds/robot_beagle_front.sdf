@@ -12,7 +12,7 @@
 
         <frame_id>odom</frame_id>
         <child_frame_id>base_footprint</child_frame_id>
-        <odom_publish_frequency>25</odom_publish_frequency>
+        <odom_publish_frequency>50</odom_publish_frequency>
 
         <left_joint>front_left_wheel_joint</left_joint>
         <left_joint>rear_left_wheel_joint</left_joint>

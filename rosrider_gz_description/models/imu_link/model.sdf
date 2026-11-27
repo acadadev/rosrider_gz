@@ -26,13 +26,11 @@
           </visual>
           <sensor name="imu_link_sensor" type="imu">
             <always_on>1</always_on>
-            <update_rate>100</update_rate> <!-- TODO was 25-->
+            <update_rate>100</update_rate>
             <visualize>true</visualize>
             <topic>/imu</topic>
             <gz_frame_id>imu_link</gz_frame_id>
-
             <imu>
-
               <!--
               <enable_orientation>true</enable_orientation>
               <orientation_reference_frame>
@@ -40,6 +38,7 @@
                 <custom_rpy parent_frame="world">0 0 0</custom_rpy>
               </orientation_reference_frame>
               -->
+
               <!--
               <enable_orientation>true</enable_orientation>
               <orientation_reference_frame>
@@ -48,8 +47,6 @@
               -->
 
               <!-- Consumer grade IMU -->
-
-              <!--
               <angular_velocity>
                 <x>
                   <noise type="gaussian">
@@ -102,11 +99,8 @@
                   </noise>
                 </z>
               </linear_acceleration>
-              -->
 
-
-              <!-- Professıonal Grade IMU -->
-
+              <!-- Professional Grade IMU -->
               <!--
               <angular_velocity>
                 <x>
@@ -163,6 +157,7 @@
               -->
 
               <!-- zero noise, ideal setup -->
+              <!--
               <angular_velocity>
                 <x>
                   <noise type="gaussian">
@@ -227,7 +222,7 @@
                   </noise>
                 </z>
               </linear_acceleration>
-
+              -->
             </imu>
 
           </sensor>

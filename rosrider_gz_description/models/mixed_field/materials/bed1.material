@@ -1,0 +1,19 @@
+material bed1
+{
+  technique
+  {
+    pass
+    {
+      cull_hardware none
+      cull_software none
+
+      alpha_rejection greater 128
+
+      texture_unit
+      {
+        texture bean_leaf.jpg
+      }
+    }
+  }
+}
+
