@@ -122,14 +122,38 @@ def generate_launch_description():
     )
 
     apriltag_localization = Node(
-        package='rosrider_gz_bringup',
+        package='rosrider_image',
         executable='apriltag_localization.py',
         name='apriltag_localization',
         parameters=[
             {'map_frame': 'odom'},
-            {'use_sim_time': True},
+            {'base_frame': 'base_link'},
+            {'use_sim_time': False},
         ],
         output='screen'
+    )
+
+    racetrack_navigation = Node(
+        package='rosrider_image',
+        executable='racetrack.py',
+        name='racetrack',
+        parameters=[{
+            'ekf_topic': '/odometry/filtered_local',
+            'pose_topic': '/robot_pose_leveled',
+            'cmd_topic': '/cmd_vel_stack',
+            'use_sim_time': True,
+            # speed
+            'v_max': 0.5,
+            'v_entry': 0.4,
+            'linear_accel': 0.05,
+            'linear_decel': 0.1,
+            # steering
+            'pose_latency_sec': 0.2,
+            'k_heading': 8.0,
+            'k_lateral': 6.0,
+        }],
+        output='screen',
+        emulate_tty=True,
     )
 
     apriltag_navigation = Node(
@@ -271,7 +295,7 @@ def generate_launch_description():
         apriltag_node,
         apriltag_overlay,
         apriltag_localization,
-        apriltag_navigation,
+        racetrack_navigation,
         joy_node,
         teleop_twist_joy_node,
         twist_mux_node,

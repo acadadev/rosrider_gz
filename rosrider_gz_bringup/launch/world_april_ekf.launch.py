@@ -172,6 +172,29 @@ def generate_launch_description():
         output='screen'
     )
 
+    racetrack_navigation = Node(
+        package='rosrider_image',
+        executable='racetrack.py',
+        name='racetrack',
+        parameters=[{
+            'ekf_topic': '/odometry/filtered_global',
+            'pose_topic': '/robot_pose_leveled',
+            'cmd_topic': '/cmd_vel_stack',
+            'use_sim_time': True,
+            # speed
+            'v_max': 0.25,
+            'v_entry': 0.2,
+            'linear_accel': 0.5,
+            'linear_decel': 0.5,
+            # steering
+            'pose_latency_sec': 0.1,
+            'k_heading': 5.0,
+            'k_lateral': 6.0,
+        }],
+        output='screen',
+        emulate_tty=True,
+    )
+
     rviz = Node(
         package='rviz2',
         executable='rviz2',

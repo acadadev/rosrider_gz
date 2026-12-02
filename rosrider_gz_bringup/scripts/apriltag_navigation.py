@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 
+'''
+ GAZEBO VERSION
+'''
+
 import os
 import rclpy
 from rclpy.node import Node
@@ -26,11 +30,12 @@ class AbsoluteWaypointExecutor(Node):
         self.odom_topic = self.declare_parameter('odom_topic', '/odom').value
         self.cmd_topic = self.declare_parameter('cmd_topic', '/cmd_vel').value
 
-        self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_topic, 10)
-        self.odom_sub = self.create_subscription(Odometry, self.odom_topic, self.odom_callback, 10)
-        self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/robot_pose_leveled', self.pose_callback, 10)
+        self.cmd_vel_pub = self.create_publisher(Twist, self.cmd_topic, 1) # keep last 1 in queue
+        self.odom_sub = self.create_subscription(Odometry, self.odom_topic, self.odom_callback, 1)
+        self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/robot_pose_leveled', self.pose_callback, 1)
 
-        self.dt = self.declare_parameter('dt', 0.05).value
+        self.dt = self.declare_parameter('dt', 0.05).value # 20hz
+
         self.control_timer = self.create_timer(self.dt, self.control_loop)
 
         self.sequence_serpent = [
@@ -57,9 +62,9 @@ class AbsoluteWaypointExecutor(Node):
             ['HEADING', -90.0],
             ['POINT', 3.5, -0.625],
             ['HEADING', -180.0],
-            ['POINT', 0.25, -0.625],
+            ['POINT', 0.5, -0.625],
             ['HEADING', 90.0],
-            ['POINT', 0.25, -0.125],
+            ['POINT', 0.5, -0.125],
             ['HEADING', 0.0]
         ]
 
@@ -68,18 +73,18 @@ class AbsoluteWaypointExecutor(Node):
         self.waypoint_timeout_sec = self.declare_parameter('waypoint_timeout_sec', 30.0).value
 
         # Angular Parameters (HEADING)
-        self.turn_min = self.declare_parameter('turn_min', 0.785).value
-        self.turn_max = self.declare_parameter('turn_max', 2.0).value
+        self.turn_min = self.declare_parameter('turn_min', 0.2).value
+        self.turn_max = self.declare_parameter('turn_max', 0.4).value
         self.turn_gain = self.declare_parameter('turn_gain', 1.0).value
-        self.turn_tolerance = math.radians(self.declare_parameter('turn_tolerance_deg', 2.0).value)
-        self.turn_recovery = self.declare_parameter('turn_recovery', -0.785).value
+        self.turn_tolerance = math.radians(self.declare_parameter('turn_tolerance_deg', 15.0).value)
+        self.turn_recovery = self.declare_parameter('turn_recovery', -0.5).value
 
         # Linear Parameters (POINT)
         self.linear_min = self.declare_parameter('linear_min', 0.1).value
-        self.linear_max = self.declare_parameter('linear_max', 0.2).value
+        self.linear_max = self.declare_parameter('linear_max', 0.4).value
         self.linear_accel = self.declare_parameter('linear_accel', 0.1).value
         self.linear_decel = self.declare_parameter('linear_decel', 0.1).value
-        self.linear_xy_tolerance = self.declare_parameter('linear_xy_tolerance', 0.1).value
+        self.linear_xy_tolerance = self.declare_parameter('linear_xy_tolerance', 0.2).value
         self.linear_heading_gain = self.declare_parameter('linear_heading_gain', 2.4).value
         self.linear_max_angular_correction = self.declare_parameter('linear_max_angular_correction', 0.785).value
         self.linear_heading_throttle_angle = math.radians(self.declare_parameter('linear_heading_throttle_angle_deg', 15.0).value)
@@ -207,7 +212,7 @@ class AbsoluteWaypointExecutor(Node):
         if self.in_recovery:
             twist = Twist()
             if self.recovery_angle_turned >= (2.0 * math.pi):
-                # self.get_logger().error("Recovery rotation finished but optical pose is still lost. Halting.")
+                self.get_logger().error("Recovery rotation finished but optical pose is still lost. Halting.")
                 self.stop_robot()
                 return
 
