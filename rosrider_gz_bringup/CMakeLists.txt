@@ -46,6 +46,16 @@ install(PROGRAMS
 )
 
 install(PROGRAMS
+  scripts/carpet_localization.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  scripts/carpet_driver.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(PROGRAMS
   scripts/odom_covariance_injector.py
   DESTINATION lib/${PROJECT_NAME}
 )

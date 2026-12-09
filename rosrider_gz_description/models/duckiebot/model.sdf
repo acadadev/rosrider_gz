@@ -308,7 +308,7 @@
       </inertial>
       <sensor type="wideanglecamera" name="robot_camera">
         <pose>0 0 0 1.570796 -1.570796 0.0</pose>
-        <update_rate>10.0</update_rate>
+        <update_rate>20.0</update_rate>
         <topic>model/duckiebot/camera/image_raw</topic>
         <camera name="camera">
           <!--optical_frame_id>camera_optical_frame</optical_frame_id-->

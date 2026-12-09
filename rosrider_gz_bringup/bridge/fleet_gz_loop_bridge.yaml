@@ -1,0 +1,101 @@
+---
+# carpet fleet (world_april_fleet.launch.py): one bridge for all robots, gazebo -> ROS
+# under each robot's namespace /<name>/..., and ROS -> gazebo for cmd_vel.
+# /tf and /clock are shared: every robot's frames carry its name (ottobot/odom,
+# ottobot/base_footprint, swanbot/odom, ...).
+# Per robot: odometry and odom -> base_footprint from the wheel encoders (diff drive),
+# gazebo's true pose only on ground_truth/odom, for testing.
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# ---------------------------------------------------------------- ottobot
+
+- ros_topic_name: "/ottobot/cmd_vel"
+  gz_topic_name: "/model/ottobot/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/ottobot/odom_gz"                # covariance set by odom_covariance_injector -> /ottobot/odom
+  gz_topic_name: "/model/ottobot/encoder_odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ottobot/ground_truth/odom"
+  gz_topic_name: "/model/ottobot/world_odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ottobot/joint_states"
+  gz_topic_name: "/world/default/model/ottobot/joint_state"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tf"
+  gz_topic_name: "/model/ottobot/encoder_pose"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ottobot/camera/image_raw"
+  gz_topic_name: "/model/ottobot/camera/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/ottobot/camera/camera_info_gz"
+  gz_topic_name: "/model/ottobot/camera/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS
+
+# ---------------------------------------------------------------- swanbot
+
+- ros_topic_name: "/swanbot/cmd_vel"
+  gz_topic_name: "/model/swanbot/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/swanbot/odom_gz"                # covariance set by odom_covariance_injector -> /swanbot/odom
+  gz_topic_name: "/model/swanbot/encoder_odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/swanbot/ground_truth/odom"
+  gz_topic_name: "/model/swanbot/world_odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/swanbot/joint_states"
+  gz_topic_name: "/world/default/model/swanbot/joint_state"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/tf"
+  gz_topic_name: "/model/swanbot/encoder_pose"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/swanbot/camera/image_raw"
+  gz_topic_name: "/model/swanbot/camera/image_raw"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/swanbot/camera/camera_info_gz"
+  gz_topic_name: "/model/swanbot/camera/camera_info"
+  ros_type_name: "sensor_msgs/msg/CameraInfo"
+  gz_type_name: "gz.msgs.CameraInfo"
+  direction: GZ_TO_ROS

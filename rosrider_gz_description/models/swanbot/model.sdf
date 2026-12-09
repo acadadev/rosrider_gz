@@ -1,0 +1,400 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+
+  <!-- swanbot: the duckiebot chassis (its meshes) under its own name, topics and frames -->
+
+  <model name="swanbot">
+
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="base_footprint">
+      <inertial>
+        <mass>1e-6</mass>
+        <inertia>
+          <ixx>1e-6</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-6</iyy>
+          <iyz>0</iyz>
+          <izz>1e-6</izz>
+        </inertia>
+      </inertial>
+    </link>
+
+    <joint name="base_joint" type="fixed">
+      <parent>base_footprint</parent>
+      <child>base_link</child>
+      <pose>0 0 0 0 0 0</pose>
+    </joint>
+    <link name="base_link">
+      <pose>0 0 0.03425 0 0 0</pose>
+      <inertial>
+        <pose>-0.03 0 0.02 0 0 0</pose>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.00104</ixx>
+          <iyy>0.00208</iyy>
+          <izz>0.00271</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="base_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/duckiebot/meshes/duckiebot_collusion.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name="base_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/duckiebot/meshes/duckiebot_body.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <joint name="wheel_left_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>wheel_left_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="wheel_left_link">
+      <pose>0 0.05 0.03425 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.06</mass>
+        <inertia>
+          <ixx>2.012e-05</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>3.519e-05</iyy>
+          <iyz>0.0</iyz>
+          <izz>2.012e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="wheel_left_collision">
+        <pose>0 0 0 1.570796 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03425</radius>
+            <length>0.0225</length>
+          </cylinder>
+        </geometry>
+        <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <fdir1>1 0 0</fdir1>
+                <slip1>0.0001</slip1>
+                <slip2>0.005</slip2>
+              </ode>
+              <torsional>
+                <coefficient>0.01</coefficient>
+                <surface_radius>0.01</surface_radius>
+              </torsional>
+            </friction>
+            <contact>
+              <ode>
+                <soft_cfm>0.001</soft_cfm>
+                <soft_erp>0.2</soft_erp>
+                <kp>1e5</kp>
+                <kd>500</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+      <visual name="wheel_left_visual">
+        <pose>0 0 0 1.570796 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/duckiebot/meshes/wheel_left.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <joint name="wheel_right_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>wheel_right_link</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.79769e+308</lower>
+          <upper>1.79769e+308</upper>
+        </limit>
+        <dynamics>
+          <damping>0.005</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="wheel_right_link">
+      <pose>0 -0.05 0.03425 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.06</mass>
+        <inertia>
+          <ixx>2.012e-05</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>3.519e-05</iyy>
+          <iyz>0.0</iyz>
+          <izz>2.012e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="wheel_right_collision">
+        <pose>0 0 0 1.570796 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.03425</radius>
+            <length>0.0225</length>
+          </cylinder>
+        </geometry>
+        <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <fdir1>1 0 0</fdir1>
+                <slip1>0.0001</slip1>
+                <slip2>0.005</slip2>
+              </ode>
+              <torsional>
+                <coefficient>0.01</coefficient>
+                <surface_radius>0.01</surface_radius>
+              </torsional>
+            </friction>
+            <contact>
+              <ode>
+                <soft_cfm>0.001</soft_cfm>
+                <soft_erp>0.2</soft_erp>
+                <kp>1e5</kp>
+                <kd>500</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+            </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+      <visual name="wheel_right_visual">
+        <pose>0 0 0 1.570796 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/duckiebot/meshes/wheel_right.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <joint name="wheel_castor_ball_joint" type="ball">
+      <parent>base_link</parent>
+      <child>wheel_castor_link</child>
+      <pose>0 0 0 0 0 0</pose>
+      <axis>
+        <dynamics>
+          <damping>0.01</damping>
+          <friction>0.001</friction>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="wheel_castor_link">
+      <pose>-0.09185 0 0.01 0 0 0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>0.0000002</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.0000002</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.0000002</izz>
+        </inertia>
+      </inertial>
+      <collision name="wheel_castor_link_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.01</radius>
+          </sphere>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.05</mu>
+              <mu2>0.05</mu2>
+              <slip1>0.01</slip1>
+              <slip2>0.01</slip2>
+            </ode>
+            <torsional>
+              <coefficient>0.01</coefficient>
+              <surface_radius>0.01</surface_radius>
+            </torsional>
+          </friction>
+          <contact>
+              <ode>
+                <soft_cfm>0</soft_cfm>
+                <soft_erp>0.2</soft_erp>
+                <kp>2e5</kp>
+                <kd>200</kd>
+                <max_vel>0.01</max_vel>
+                <min_depth>0.001</min_depth>
+              </ode>
+          </contact>
+        </surface>
+        <max_contacts>16</max_contacts>
+      </collision>
+      <visual name="wheel_castor_link_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.01</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>1.0 1.0 0.94 1.0</ambient>
+          <diffuse>1.0 1.0 0.94 1.0</diffuse>
+          <specular>0.5 0.5 0.5 1.0</specular>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="imu_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>imu_link</child>
+    </joint>
+    <!-- the imu_link, inlined: its board only, no IMU sensor (not used in the fleet) -->
+    <link name="imu_link">
+      <pose relative_to="base_link">0 0 0.0739 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1.2e-07</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>1.2e-07</iyy>
+          <iyz>0.0</iyz>
+          <izz>1.2e-07</izz>
+        </inertia>
+      </inertial>
+      <visual name="imu_link_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/imu_link/meshes/fximu3e.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>camera_optical_frame</child>
+    </joint>
+    <link name="camera_optical_frame">
+      <pose>0.05935 0.0 0.11115 -1.870796 0 -1.570796</pose>
+      <inertial>
+        <mass>1e-6</mass>
+        <inertia>
+          <ixx>1e-6</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>1e-6</iyy>
+          <iyz>0</iyz>
+          <izz>1e-6</izz>
+        </inertia>
+      </inertial>
+      <sensor type="wideanglecamera" name="robot_camera">
+        <pose>0 0 0 1.570796 -1.570796 0.0</pose>
+        <update_rate>10.0</update_rate>
+        <topic>model/swanbot/camera/image_raw</topic>
+        <camera name="camera">
+          <!--optical_frame_id>camera_optical_frame</optical_frame_id-->
+          <horizontal_fov>2.79253</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100</far>
+          </clip>
+          <lens>
+            <type>equidistant</type>
+            <scale_to_hfov>true</scale_to_hfov>
+            <cutoff_angle>1.570796</cutoff_angle>
+            <env_texture_size>512</env_texture_size>
+          </lens>
+        </camera>
+      </sensor>
+      <visual name="camera_optical_frame_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>package://rosrider_gz_description/models/duckiebot/meshes/cam_stand_optical.dae</uri>
+            <scale>1 1 1</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <joint name="battery_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>battery_link</child>
+    </joint>
+    <link name="battery_link">
+      <pose>-0.034057 0 0.091532 0 0 0</pose>
+      <inertial>
+        <mass>0.25</mass>
+        <inertia>
+          <ixx>0.00007212</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.00031613</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00038025</izz>
+        </inertia>
+      </inertial>
+      <visual name="battery_link_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.1368 0.0639 0.016</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.5 0.5 1.0</ambient>
+          <diffuse>0.5 0.5 0.5 1.0</diffuse>
+          <specular>0.1 0.1 0.1 1.0</specular>
+        </material>
+      </visual>
+    </link>
+
+  </model>
+</sdf>

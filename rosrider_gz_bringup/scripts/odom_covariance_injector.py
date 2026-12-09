@@ -11,7 +11,7 @@ class OdomCovarianceInjector(Node):
         # Subscribe to the raw bridge output
         self.subscription = self.create_subscription(
             Odometry,
-            '/odom_gz',
+            'odom_gz',                       # relative: /odom_gz, or /<robot>/odom_gz in a namespace
             self.odom_callback,
             10
         )
@@ -19,11 +19,12 @@ class OdomCovarianceInjector(Node):
         # Publish the corrected odometry for the EKF
         self.publisher = self.create_publisher(
             Odometry,
-            '/odom',
+            'odom',
             10
         )
 
-        self.get_logger().info("Odom Covariance Injector started. Listening to /odom_gz -> Publishing to /odom")
+        self.get_logger().info(f"Odom Covariance Injector started. Listening to "
+                               f"{self.subscription.topic_name} -> Publishing to {self.publisher.topic_name}")
 
     def odom_callback(self, msg: Odometry):
 

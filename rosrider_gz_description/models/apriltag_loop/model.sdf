@@ -1,0 +1,31 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="apriltag_loop">
+    <static>1</static>
+    <!-- model origin = centre of tag (0,0); +x along i, -y along j, as apriltag_localization -->
+    <link name="link">
+      <visual name="visual">
+        <pose>2.5000 -1.2500 0 0 0 0</pose>
+        <cast_shadows>0</cast_shadows>
+        <geometry>
+          <plane>
+            <normal>0 0 1</normal>
+            <size>5.2500 2.7500</size>
+          </plane>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0 0 0 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>materials/textures/apriltag_loop.png</albedo_map>
+              <roughness>0.8</roughness>
+              <metalness>0.1</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

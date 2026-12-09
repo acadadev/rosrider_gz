@@ -1,0 +1,77 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+    <world name="default">
+
+        <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+        <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+          <render_engine>ogre2</render_engine>
+        </plugin>
+
+        <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+        <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+        <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+
+        <physics name="1ms" type="ignored">
+            <max_step_size>0.001</max_step_size>
+            <real_time_factor>1.0</real_time_factor>
+        </physics>
+
+        <light name="sun" type="directional">
+          <cast_shadows>0</cast_shadows>
+          <pose>0 0 10 0 0 0</pose>
+          <diffuse>0.8 0.8 0.8 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <attenuation>
+            <range>1000</range>
+            <constant>0.9</constant>
+            <linear>0.01</linear>
+            <quadratic>0.001</quadratic>
+          </attenuation>
+          <direction>-0.5 0.1 -0.9</direction>
+        </light>
+
+        <scene>
+            <ambient>1 1 1 1</ambient>
+            <background>0.8 0.8 0.8 1</background>
+            <shadows>0</shadows>
+        </scene>
+
+        <include>
+            <uri>package://rosrider_gz_description/models/ground_plane</uri>
+            <pose>0 0 0 0 0 0</pose>
+        </include>
+
+        <!-- 21 x 11 two-lane loop floor (rosrider_image/floor/make_floor.py):
+             model origin = centre of tag 0, x along i, -y along j -->
+        <include>
+            <uri>package://rosrider_gz_description/models/apriltag_loop</uri>
+            <pose>0 0 0.001 0 0 0</pose>
+        </include>
+
+        <!--
+        <include>
+            <name>calibration_mat_01</name>
+            <uri>package://rosrider_gz_description/models/calibration_mat</uri>
+            <pose>0 0 0.0 1.570796 0 0</pose>
+        </include>
+        <include>
+            <name>calibration_mat_02</name>
+            <uri>package://rosrider_gz_description/models/calibration_mat</uri>
+            <pose>1.0 0 0.0 1.570796 1.570796 0</pose>
+        </include>
+        -->
+
+        <spherical_coordinates>
+            <surface_model>EARTH_WGS84</surface_model>
+            <latitude_deg>0</latitude_deg>
+            <longitude_deg>0</longitude_deg>
+            <elevation>0</elevation>
+            <heading_deg>0</heading_deg>
+        </spherical_coordinates>
+
+        <gravity>0 0 -9.8</gravity>
+        <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+        <atmosphere type="adiabatic"/>
+
+    </world>
+</sdf>
