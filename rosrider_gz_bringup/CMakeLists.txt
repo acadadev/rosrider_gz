@@ -36,22 +36,6 @@ install(PROGRAMS
 )
 
 install(PROGRAMS
-  scripts/apriltag_localization.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(PROGRAMS
-  scripts/carpet_localization.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(PROGRAMS
-  scripts/carpet_driver.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(PROGRAMS
-  scripts/carpet_fusion.py
   scripts/ground_truth_map.py
   DESTINATION lib/${PROJECT_NAME}
 )

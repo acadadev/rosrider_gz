@@ -169,7 +169,7 @@ def generate_launch_description():
 
     # the carpet's own localization (21 x 11, id = j * 21 + i), see carpet_localization.py
     carpet_localization = Node(
-        package='rosrider_gz_bringup',
+        package='rosrider_image',
         executable='carpet_localization.py',
         name='carpet_localization',
         parameters=[
@@ -180,7 +180,7 @@ def generate_launch_description():
 
     # drives the loop: 'start' on /card/command leaves the dock and joins the lane
     carpet_driver = Node(
-        package='rosrider_gz_bringup',
+        package='rosrider_image',
         executable='carpet_driver.py',
         name='carpet_driver',
         parameters=[

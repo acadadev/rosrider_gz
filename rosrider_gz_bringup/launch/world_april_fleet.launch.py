@@ -124,9 +124,9 @@ def generate_launch_description():
                          ('/tf', 'apriltag/tf')]),
             # gazebo's odometry covariance is wrong: odom_gz -> odom with ours
             node('rosrider_gz_bringup', 'odom_covariance_injector.py', 'odom_covariance_injector'),
-            node('rosrider_gz_bringup', 'carpet_localization.py', 'carpet_localization',
+            node('rosrider_image', 'carpet_localization.py', 'carpet_localization',
                  [{'base_frame': f'{prefix}base_footprint'}]),
-            node('rosrider_gz_bringup', 'carpet_driver.py', 'carpet_driver',
+            node('rosrider_image', 'carpet_driver.py', 'carpet_driver',
                  [{'track_file': track, 'start_spot': spot, 'cmd_topic': 'cmd_vel',
                    'reverse': reverse,
                    'peers': ','.join(n for n, _, _ in ROBOTS if n != name),

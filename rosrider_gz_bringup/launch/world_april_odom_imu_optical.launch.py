@@ -204,7 +204,7 @@ def generate_launch_description():
 
     # the mat: 16 x 4 tags, 0.25 m apart, black squares 0.12 m, tag 0 at the origin
     carpet_localization = Node(
-        package='rosrider_gz_bringup',
+        package='rosrider_image',
         executable='carpet_localization.py',
         name='carpet_localization',
         parameters=[{
@@ -216,7 +216,7 @@ def generate_launch_description():
 
     # localizes always; drives the mat's loop on /card/command (start, dock, stop, calibrate_*)
     carpet_driver = Node(
-        package='rosrider_gz_bringup',
+        package='rosrider_image',
         executable='carpet_driver.py',
         name='carpet_driver',
         parameters=[{
