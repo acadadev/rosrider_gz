@@ -208,7 +208,8 @@ def generate_launch_description():
     # mat's localization, and carpet_driver with the mat's track
     carpet_localization = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'carpet_localization.launch.py')),
-        launch_arguments={'use_sim_time': 'true', 'camera_info_topic': '/camera_info'}.items(),
+        launch_arguments={'use_sim_time': 'true', 'camera_info_topic': '/camera_info',
+                          'max_rms_px': '3.0'}.items(),
     )
 
     carpet_driver = IncludeLaunchDescription(
