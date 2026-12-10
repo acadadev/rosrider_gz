@@ -183,7 +183,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'carpet_driver.launch.py')),
         launch_arguments={'use_sim_time': 'true', 'odom_topic': '/odom',
                           'fix_alpha': '0.5', 'pivot_w_min': '0.25',
-                          'pivot_lead_sec': '0.3'}.items(),
+                          'pivot_lead_sec': '0.3', 'pivot_tol_deg': '1.5'}.items(),
     )
 
     # the true pose restamped in map (gazebo stamps it odom, but it is the world = the mat)
