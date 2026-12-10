@@ -214,7 +214,8 @@ def generate_launch_description():
 
     carpet_driver = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'carpet_driver.launch.py')),
-        launch_arguments={'use_sim_time': 'true', 'odom_topic': '/odometry/filtered_local'}.items(),
+        launch_arguments={'use_sim_time': 'true', 'odom_topic': '/odometry/filtered_local',
+                          'fix_alpha': '0.5', 'pivot_w_min': '0.25'}.items(),
     )
 
     # gazebo's true pose on /ground_truth/odom, to compare in rviz (not used by anything)
