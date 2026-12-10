@@ -2,14 +2,13 @@
 world_april: PERFECT odometry. /odom and odom -> base_footprint are gazebo's true pose
 (world_odometry, world_pose: bridge/<robot>_gz_bridge.yaml). carpet_fusion on /odom.
 
-The four april worlds: the old AprilTag mat (world_april.sdf, 16 x 4 tags, 0.25 m apart,
-id = row * 16 + column), one robot ($ROBOT_MODEL, no namespace), joystick through
-twist_mux, the IMU bridged in all. Localization only, nothing drives. They differ only in
-the odometry under the localization:
+The three april worlds, the tags always in: the old AprilTag mat (world_april.sdf, 16 x
+4 tags, 0.25 m apart, id = row * 16 + column), one robot ($ROBOT_MODEL, no namespace),
+joystick through twist_mux, the IMU bridged in all. Localization only, nothing drives.
+They differ only in the odometry under the localization:
   world_april                    perfect: gazebo's true pose (no noise, no slip)
   world_april_odom_optical       wheel encoders (slip), + tags
   world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
-  world_april_odom_imu           wheel encoders + IMU in an EKF, no tags in the estimate
 Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose;
 carpet_fusion: /carpet_pose + odometry -> /carpet/fused_pose and map -> odom (the same
 fusion as carpet_driver.py on the loop). rviz: april.rviz.
