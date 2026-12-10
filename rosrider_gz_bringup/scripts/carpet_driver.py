@@ -5,7 +5,8 @@ carpet_driver.py - drive the two-lane loop of the AprilTag carpet.
 Everything comes from the track file (rosrider_image/floor/make_floor.py --track):
 lanes, stop lines, zones and parking spots, in metres in the carpet frame. No image
 processing: the robot's pose is carpet_localization's /carpet_pose (from the apriltag
-detections only), carried between tag fixes by the wheel odometry on /odom.
+detections only), carried between tag fixes by the wheel odometry on /odom: the Fusion
+class of carpet_fusion.py (the april worlds run that alone, as a node, without a driver).
 
 Lanes (right-hand traffic): clockwise = inner lane, counterclockwise = outer lane.
 
@@ -29,12 +30,31 @@ linear_decel ahead of curves, stop lines and path ends. Turns on the spot: P on 
 
 Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
     start / stop (brake, then IDLE) / estop (zero at once, then IDLE)
-    calibrate             to dock spot calibrate_spot (5), nose north; then calibrate_runs
+    calibrate_trim        to dock spot calibrate_spot (5), nose north; then calibrate_runs
                           open-loop straight runs north (w = 0) up the spur to the top
-                          road, each fitted (curvature, heading, odometry vs tags) and
-                          reported in the log, on carpet/calibration and in
-                          ~/.ros/carpet_calibration.yaml; back to the spot after each.
-                          Output only: nothing is set on the robot.
+                          road, each fitted (curvature, heading, odometry vs tags);
+                          back to the spot after each. Gives the trim change that
+                          would make it run straight, and odometry's distance scale.
+    calibrate_spin        to the same spot, nose north; then turns on the spot,
+                          calibrate_spin_turns counterclockwise, then as many clockwise.
+                          Tag fixes against wheel odometry give the effective wheel
+                          separation (odometry's yaw / the tags' yaw x base_width).
+    calibrate_optical     to the same spot, nose north; then stands still at
+                          2 x calibrate_optical_stops headings round the circle (pivoting
+                          between them), each time taking the camera's own 6-DoF pose
+                          from the tags (carpet_localization's carpet_camera_pose: PnP,
+                          no mount assumed). Gives the camera mount as built: height,
+                          tilt (down angle) and roll from the poses, forward and left of
+                          the pivot from the circle the camera goes round; each against
+                          the urdf camera_joint (carpet_camera_mount). The mount's yaw
+                          does not show standing still: calibrate_trim's heading offset
+                          is where it shows. Height and tilt assume the lens (K) is right.
+                          The floor homography is this mount and K; this checks it on
+                          the carpet instead of a calibration pad.
+  All three are output only: nothing is set on the robot, the urdf or any parameter. The
+  results go to the log, to carpet/calibration (latched) and are appended to one history
+  file per routine, calibrate_history with {kind} = trim, spin or optical
+  (~/.ros/calibrate_trim.yaml etc.); then the robot faces north on calibrate_spot again, idle.
     reverse               switch lanes and so direction: brake, turn to face the other
                           lane, across, turn to its direction, go on round
     dock / dock_N         leave the loop at the junction and park on spot N (default
@@ -62,7 +82,6 @@ Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: start}"
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: dock_3}"
 """
-import collections
 import datetime
 import math
 import os
@@ -70,7 +89,7 @@ import os
 import numpy as np
 import rclpy
 import yaml
-from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, TransformStamped, Twist
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist
 from nav_msgs.msg import Odometry
 from nav_msgs.msg import Path as PathMsg
 from rclpy.executors import ExternalShutdownException
@@ -80,23 +99,22 @@ from rclpy.time import Time
 from std_msgs.msg import String
 from tf2_ros import TransformBroadcaster
 
-
-def wrap(a):
-    return (a + math.pi) % (2 * math.pi) - math.pi
+from carpet_fusion import Fusion, map_odom_tf, wrap, yaw_of   # same dir
 
 
-def yaw_of(q):
-    return math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
+def quat_R(q):
+    x, y, z, w = q.x, q.y, q.z, q.w
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-def compose(a, b):
-    c, s = math.cos(a[2]), math.sin(a[2])
-    return (a[0] + c * b[0] - s * b[1], a[1] + s * b[0] + c * b[1], wrap(a[2] + b[2]))
-
-
-def inverse(a):
-    c, s = math.cos(a[2]), math.sin(a[2])
-    return (-c * a[0] - s * a[1], s * a[0] - c * a[1], -a[2])
+def cam_angles(Rm):
+    """Optical frame (z along the axis, x right, y down) in a level frame -> tilt (down
+    from horizontal), roll (about the axis) and heading (of the axis), radians."""
+    ax = Rm[:, 2]
+    return (math.asin(max(-1.0, min(1.0, -ax[2]))), math.atan2(-Rm[2, 0], -Rm[2, 1]),
+            math.atan2(ax[1], ax[0]))
 
 
 def line(a, b):
@@ -284,7 +302,16 @@ class CarpetDriver(Node):
         self.cal_tag_lost = p('calibrate_tag_lost_sec', 1.0)
         self.cal_fit_skip = p('calibrate_fit_skip_m', 0.15)  # start-up kick, not fitted
         self.base_width = p('base_width', 0.1)
-        self.cal_history = os.path.expanduser(p('calibrate_history', '~/.ros/carpet_calibration.yaml'))
+        self.cal_history = p('calibrate_history', '~/.ros/calibrate_{kind}.yaml')   # one per routine
+        self.spin_turns = p('calibrate_spin_turns', 3)       # each way
+        self.spin_w = p('calibrate_spin_w', 0.5)              # rad/s
+        self.spin_alpha = p('calibrate_spin_accel', 1.0)      # rad/s^2
+        self.opt_stops = p('calibrate_optical_stops', 8)      # headings each way
+        self.opt_settle = p('calibrate_optical_settle_sec', 1.0)
+        self.opt_sample = p('calibrate_optical_sample_sec', 2.0)
+        self.opt_w = p('calibrate_optical_w', 0.8)           # rad/s, pivots between stops
+        self.cal_kind = 'trim'
+        self.cam_mount = None                                # urdf camera_joint, from carpet_localization
         self.cal_pending, self.cal, self.cal_deferred = False, None, False
         cmd_topic = p('cmd_topic', 'cmd_vel_stack')
         start_enabled = p('start_enabled', False)
@@ -300,11 +327,10 @@ class CarpetDriver(Node):
         self.lane_stops = {n: [ln['s'] for ln in self.track['lines']
                                if ln['kind'] == 'stop' and ln['lane'] == n] for n in self.lanes}
 
-        # pose: map (carpet) <- odom correction from tag fixes, odom from the wheels
-        self.odom_hist = collections.deque(maxlen=200)   # (t, (x, y, yaw))
-        self.T_mo = None
+        # pose: map (carpet) <- odom correction from tag fixes, odom from the wheels; the
+        # same fusion as carpet_fusion.py, pushed on by our own command
+        self.fusion = Fusion(self.fix_alpha, self.fix_reject, self.fix_reject_max)
         self.last_fix = None
-        self.rejects = 0
         self.cmd = (0.0, 0.0)
 
         self.state, self.legs, self.leg = 'IDLE', [], None
@@ -331,6 +357,10 @@ class CarpetDriver(Node):
         self.create_subscription(PoseWithCovarianceStamped, p('pose_topic', 'carpet_pose'),
                                  self.on_fix, 20)
         self.create_subscription(String, p('command_topic', 'card/command'), self.on_command, 10)
+        self.create_subscription(PoseStamped, p('camera_pose_topic', 'carpet_camera_pose'),
+                                 self.on_camera, 20)
+        self.create_subscription(PoseStamped, p('camera_mount_topic', 'carpet_camera_mount'),
+                                 self.on_mount, latched)
         # junction rule: one robot in the junction box at a time, between the robots in peers
         self.peers = [n.strip() for n in p('peers', '').split(',') if n.strip()]
         self.j_margin = p('junction_margin_m', 0.05)      # a robot this near the box is in it
@@ -367,24 +397,22 @@ class CarpetDriver(Node):
 
     # ---------------------------------------------------------------- pose
 
+    @property
+    def odom_hist(self):
+        return self.fusion.odom_hist
+
+    @property
+    def T_mo(self):
+        return self.fusion.T_mo
+
     def odom_at(self, t):
-        h = self.odom_hist
-        if not h:
-            return None
-        if t <= h[0][0]:
-            return h[0][1]
-        for (t0, a), (t1, b) in zip(reversed(list(h)[:-1]), reversed(list(h)[1:])):
-            if t0 <= t <= t1:
-                f = (t - t0) / max(t1 - t0, 1e-9)
-                return (a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]),
-                        wrap(a[2] + f * wrap(b[2] - a[2])))
-        return h[-1][1]
+        return self.fusion.odom_at(t)
 
     def on_odom(self, msg):
         q = msg.pose.pose
         t = Time.from_msg(msg.header.stamp).nanoseconds * 1e-9
         self.odom_frame, self.odom_stamp = msg.header.frame_id or 'odom', t
-        self.odom_hist.append((t, (q.position.x, q.position.y, yaw_of(q.orientation))))
+        self.fusion.add_odom(t, (q.position.x, q.position.y, yaw_of(q.orientation)))
         if self.T_mo is None and self.start_spot:
             self.assume_parked()
 
@@ -393,7 +421,7 @@ class CarpetDriver(Node):
         start_spot. The first tag fixes correct it if the robot is somewhere else."""
         spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.start_spot)
         parked = (spot['centre'][0], spot['centre'][1], self.start_yaw)
-        self.T_mo = compose(parked, inverse(self.odom_hist[-1][1]))
+        self.fusion.set_pose(parked)
         self.last_fix = self.now()
         self.get_logger().info(f'no tag fix yet, taking the parked pose: spot {self.start_spot}, '
                                f'heading {math.degrees(self.start_yaw):.0f} deg')
@@ -401,40 +429,43 @@ class CarpetDriver(Node):
     def on_fix(self, msg):
         t = Time.from_msg(msg.header.stamp).nanoseconds * 1e-9
         q = msg.pose.pose
-        fix = (q.position.x, q.position.y, yaw_of(q.orientation))
-        od = self.odom_at(t)
-        if od is None:
-            return
-        if self.T_mo is not None:
-            cur = compose(self.T_mo, od)                 # our pose at the fix's time
-            off = math.hypot(fix[0] - cur[0], fix[1] - cur[1])
-            if off > self.fix_reject and self.rejects < self.fix_reject_max:
-                self.rejects += 1
+        ok, off, od = self.fusion.add_fix(t, (q.position.x, q.position.y, yaw_of(q.orientation)))
+        if not ok:
+            if off is not None:
                 self.get_logger().warn(f'tag fix {off:.2f} m off, ignored', throttle_duration_sec=1.0)
-                return
-            a = self.fix_alpha if off <= self.fix_reject else 1.0
-            fix = (cur[0] + a * (fix[0] - cur[0]), cur[1] + a * (fix[1] - cur[1]),
-                   wrap(cur[2] + a * wrap(fix[2] - cur[2])))
-        if self.cal is not None and self.cal['phase'] in ('run', 'brake'):
+            return
+        if self.cal is not None and self.cal['kind'] == 'spin':
+            if self.cal['phase'] in ('spin', 'brake'):
+                q0 = msg.pose.pose
+                self.cal['fixes'].append((t, q0.position.x, q0.position.y, yaw_of(q0.orientation),
+                                          od[2], self.cal['dir']))
+        elif self.cal is not None and self.cal['kind'] == 'trim' and self.cal['phase'] in ('run', 'brake'):
             q0 = msg.pose.pose                           # the raw tag fix, for the fit
             self.cal['fixes'].append((t, q0.position.x, q0.position.y, yaw_of(q0.orientation)))
             self.cal['last_fix'] = self.now()
-        self.rejects = 0
-        self.T_mo = compose(fix, inverse(od))
         self.last_fix = self.now()
+
+    def on_camera(self, msg):
+        c = self.cal
+        if c is None or c['kind'] != 'optical' or c['phase'] != 'sample':
+            return
+        t = Time.from_msg(msg.header.stamp).nanoseconds * 1e-9
+        if t < c['t']:                                   # an image from before we stopped
+            return
+        q = msg.pose
+        c['samples'].append((q.position.x, q.position.y, q.position.z) +
+                            cam_angles(quat_R(q.orientation)))
+
+    def on_mount(self, msg):
+        q = msg.pose
+        self.cam_mount = ((q.position.x, q.position.y, q.position.z), quat_R(q.orientation))
 
     def now(self):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def pose(self):
         """Fused pose now: correction o latest odom, pushed on by the last command."""
-        if self.T_mo is None or not self.odom_hist:
-            return None
-        t, od = self.odom_hist[-1]
-        dt = min(max(self.now() - t, 0.0), 0.2)
-        v, w = self.cmd
-        od = compose(od, (v * dt * math.cos(w * dt / 2), v * dt * math.sin(w * dt / 2), w * dt))
-        return compose(self.T_mo, od)
+        return self.fusion.pose(self.now(), *self.cmd)
 
     # ---------------------------------------------------------------- commands
 
@@ -455,8 +486,8 @@ class CarpetDriver(Node):
             self.go_idle('command estop')
         if word in ('stop', 'estop'):
             self.cal_pending, self.cal, self.cal_deferred = False, None, False
-        elif word == 'calibrate':
-            self.calibrate()
+        elif word in ('calibrate_trim', 'calibrate_spin', 'calibrate_optical'):
+            self.calibrate(word[len('calibrate_'):])
         elif word == 'reverse':
             self.reverse()
         elif word == 'dock' or word.startswith('dock_') or word.startswith('dock '):
@@ -514,14 +545,16 @@ class CarpetDriver(Node):
 
     # ---------------------------------------------------------------- calibrate
 
-    def calibrate(self):
+    def calibrate(self, kind='trim'):
         """Go to spot calibrate_spot nose north (closed loop, so any trim will do), then
-        calibrate_runs open-loop straight runs north, each fitted and reported, back to
-        the spot after each. Output only: nothing is set on the robot."""
+        trim: calibrate_runs open-loop straight runs north, each fitted and reported,
+        back to the spot after each; spin: turns on the spot, both ways; optical: stands
+        at headings round the circle. Output only: nothing is set on the robot."""
         if self.cal is not None or self.cal_pending or self.state == 'CALIBRATE':
             self.get_logger().warn('calibrate: already calibrating')
             return
         on_lane = self.leg is not None and self.leg.kind == 'lane' and self.state in ('DRIVE', 'WAIT')
+        self.cal_kind = kind
         if self.state != 'IDLE' and not on_lane:
             # mid route (dock exit or entry, reverse, stopping): finish it, then come back here
             self.cal_deferred = True
@@ -532,7 +565,7 @@ class CarpetDriver(Node):
         if spot is None or pose is None:
             self.get_logger().warn('calibrate: no such spot, or not localized')
             return
-        self.cal_left, self.cal_results = self.cal_runs, []
+        self.cal_left, self.cal_results = (self.cal_runs if kind == 'trim' else 1), []
         if self.state == 'IDLE':
             self.last_fix = self.now()                   # setting off: lost_sec from now
         here = min(self.track['parking_spots'],
@@ -546,7 +579,10 @@ class CarpetDriver(Node):
                     leg.path.speed_limits(self.v_max, self.a_lat, self.decel)
             self.cal_pending = True
             self.legs, self.leg, self.state = legs, None, 'DRIVE'
-            self.get_logger().info(f'calibrate: to spot {spot["n"]}, {self.cal_runs} runs')
+            self.get_logger().info(f'calibrate {kind}: to spot {spot["n"]}, ' + {
+                'trim': f'{self.cal_runs} runs',
+                'spin': f'{self.spin_turns} turns each way',
+                'optical': f'{2 * self.opt_stops} headings'}[kind])
             self.next_leg(pose)
             return
         self.cal_pending = True
@@ -570,10 +606,28 @@ class CarpetDriver(Node):
         self.cal_pending = False
         self.legs, self.leg = [], None
         self.state = 'CALIBRATE'
+        if self.cal_kind == 'spin':
+            self.cal = {'kind': 'spin', 'phase': 'settle', 't': self.now(), 'dir': 1,
+                        'fixes': [], 'last_fix': None, 'acc': 0.0, 'yaw_last': None}
+            self.get_logger().info(f'calibrate spin: settling {self.cal_settle} s')
+            self.publish_state()
+            return
+        if self.cal_kind == 'optical':
+            # every heading once, evenly: k * step counterclockwise, then (k + 1/2) * step back
+            step = 2 * math.pi / self.opt_stops
+            y0 = self.pose()[2]
+            targets = [y0 + k * step for k in range(self.opt_stops)] + \
+                [y0 + (k + 0.5) * step for k in reversed(range(self.opt_stops))]
+            self.cal = {'kind': 'optical', 'phase': 'settle', 't': self.now(), 'targets': targets,
+                        'samples': [], 'stops': [], 'ok': 0}
+            self.get_logger().info(f'calibrate optical: {len(targets)} headings, '
+                                   f'{self.opt_sample} s standing at each')
+            self.publish_state()
+            return
         od = self.odom_hist[-1][1] if self.odom_hist else (0.0, 0.0, 0.0)
-        self.cal = {'phase': 'settle', 't': self.now(), 'start': self.pose(), 'odom0': od,
+        self.cal = {'kind': 'trim', 'phase': 'settle', 't': self.now(), 'start': self.pose(), 'odom0': od,
                     'fixes': [], 'last_fix': None, 'run': self.cal_runs - self.cal_left + 1}
-        self.get_logger().info(f'calibrate: run {self.cal["run"]}/{self.cal_runs}: settling '
+        self.get_logger().info(f'calibrate trim: run {self.cal["run"]}/{self.cal_runs}: settling '
                                f'{self.cal_settle} s')
         self.publish_state()
 
@@ -582,13 +636,19 @@ class CarpetDriver(Node):
         if c is None:
             self.go_idle('calibration cancelled')
             return
+        if c['kind'] == 'spin':
+            self.spin_tick(pose, c, now, dt)
+            return
+        if c['kind'] == 'optical':
+            self.optical_tick(pose, c, now)
+            return
         if c['phase'] == 'settle':
             self.send(0.0, 0.0)
             if now - c['t'] >= self.cal_settle:
                 c['start'] = pose
                 c['odom0'] = self.odom_hist[-1][1]
                 c['phase'], c['t'] = 'run', now
-                self.get_logger().info(f'calibrate: running north at {self.cal_v:.2f} m/s, w = 0')
+                self.get_logger().info(f'calibrate trim: running north at {self.cal_v:.2f} m/s, w = 0')
             return
         x0, y0, h0 = c['start']
         e = -math.sin(h0) * (pose[0] - x0) + math.cos(h0) * (pose[1] - y0)
@@ -638,10 +698,10 @@ class CarpetDriver(Node):
     def cal_report(self):
         c, log = self.cal, self.get_logger()
         F = np.array(c['fixes'])
-        res = {'run': c['run'], 'time': datetime.datetime.now().isoformat(timespec='seconds'),
+        res = {'kind': 'trim', 'run': c['run'], 'time': datetime.datetime.now().isoformat(timespec='seconds'),
                'speed': self.cal_v, 'stopped': c['why'], 'fixes': int(len(F))}
         if len(F) < 8:
-            log.warn(f'calibrate: run {c["run"]}: only {len(F)} tag fixes while moving, no fit')
+            log.warn(f'calibrate trim: run {c["run"]}: only {len(F)} tag fixes while moving, no fit')
             self.cal_results.append(res)
             return
         x0, y0, h0 = c['start']
@@ -675,32 +735,235 @@ class CarpetDriver(Node):
         })
         self.cal_results.append(res)
         log.info(
-            f'calibrate: run {c["run"]} ({c["why"]}): {res["run_length_m"]:.2f} m, {len(F)} fixes\n'
+            f'calibrate trim: run {c["run"]} ({c["why"]}): {res["run_length_m"]:.2f} m, {len(F)} fixes\n'
             f'  curvature {k:+.4f} 1/m ({"left" if k > 0 else "right"}, '
             f'{abs(k) / 2 * 1000:.1f} mm drift at 1 m), fit rms {res["fit_rms_mm"]} mm\n'
             f'  heading change: tags {res["heading_change_tags_deg"]:+.2f} deg, '
             f'odometry {res["heading_change_odom_deg"]:+.2f} deg\n'
             f'  distance: odometry / tags scale {res["odom_scale"]}\n'
             f'  trim change (model, + trim turns left): {res["trim_change"]:+.5f}')
-        try:
-            os.makedirs(os.path.dirname(self.cal_history), exist_ok=True)
-            with open(self.cal_history, 'a') as f:
-                yaml.safe_dump([res], f, sort_keys=False)
-        except Exception as ex:                          # never let the log stop the robot
-            log.warn(f'calibrate: history not written: {ex}')
+        self.cal_append(res)
 
     def cal_summary(self):
         ks = [r['curvature'] for r in self.cal_results if 'curvature' in r]
-        out = {'runs': self.cal_results}
+        out = {'kind': 'trim', 'runs': self.cal_results}
         if ks:
             out.update({'curvature_mean': round(float(np.mean(ks)), 5),
                         'curvature_std': round(float(np.std(ks)), 5),
                         'trim_change_mean': round(float(-np.mean(ks) * self.base_width / 2), 5)})
             self.get_logger().info(
-                f'calibrate: {len(ks)} runs: curvature {out["curvature_mean"]:+.4f} '
+                f'calibrate trim: {len(ks)} runs: curvature {out["curvature_mean"]:+.4f} '
                 f'+- {out["curvature_std"]:.4f} 1/m, trim change {out["trim_change_mean"]:+.5f} '
-                f'(history in {self.cal_history})')
+                f'(history in {self.history("trim")})')
         self.cal_pub.publish(String(data=yaml.safe_dump(out, sort_keys=False)))
+
+    def spin_tick(self, pose, c, now, dt):
+        """settle -> spin counterclockwise spin_turns -> brake -> settle -> the same
+        clockwise -> report, face north, done."""
+        yaw = self.odom_hist[-1][1][2]
+        if c['yaw_last'] is not None:
+            c['acc'] += wrap(yaw - c['yaw_last'])        # odometry's turn, unwrapped
+        c['yaw_last'] = yaw
+        if c['phase'] == 'settle':
+            self.send(0.0, 0.0)
+            if now - c['t'] < self.cal_settle:
+                return
+            if c.get('done_dirs', 0) == 2:
+                self.spin_report()
+                self.cal_done(pose, now)
+                return
+            c['phase'], c['acc'] = 'spin', 0.0
+            self.get_logger().info(f'calibrate spin: {self.spin_turns} turns '
+                                   f'{"counterclockwise" if c["dir"] > 0 else "clockwise"} '
+                                   f'at {self.spin_w:.2f} rad/s')
+            return
+        goal = 2 * math.pi * self.spin_turns
+        w = abs(self.cmd[1])
+        if c['phase'] == 'spin':
+            # brake so as to stop at the goal (odometry's count)
+            if goal - abs(c['acc']) <= w * w / (2 * self.spin_alpha) + w * dt:
+                c['phase'] = 'brake'
+            else:
+                self.send(0.0, c['dir'] * min(self.spin_w, w + self.spin_alpha * dt))
+                return
+        if c['phase'] == 'brake':
+            w = max(w - self.spin_alpha * dt, 0.0)
+            self.send(0.0, c['dir'] * w)
+            if w > 0.0:
+                return
+            c['done_dirs'] = c.get('done_dirs', 0) + 1
+            c['dir'] = -c['dir']
+            c['phase'], c['t'] = 'settle', now
+
+    def cal_done(self, pose, now):
+        """Calibration over: face north again (the route's end makes us idle)."""
+        self.cal = None
+        self.last_fix = max(self.last_fix or 0.0, now - self.lost_sec / 2)
+        self.legs, self.leg, self.state = [Leg('pivot', 'face north', yaw=math.pi / 2)], None, 'DRIVE'
+        self.next_leg(pose)
+
+    def history(self, kind):
+        return os.path.expanduser(self.cal_history.replace('{kind}', kind))
+
+    def cal_append(self, res):
+        """Append one result to its routine's history file."""
+        path = self.history(res['kind'])
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'a') as f:
+                yaml.safe_dump([res], f, sort_keys=False)
+        except Exception as ex:                          # never let the log stop the robot
+            self.get_logger().warn(f'calibrate: history not written: {ex}')
+
+    def cal_write(self, res):
+        self.cal_pub.publish(String(data=yaml.safe_dump(res, sort_keys=False)))
+        self.cal_append(res)
+
+    def spin_report(self):
+        c, log = self.cal, self.get_logger()
+        F = np.array(c['fixes']) if c['fixes'] else np.zeros((0, 6))
+        res = {'kind': 'spin', 'time': datetime.datetime.now().isoformat(timespec='seconds'),
+               'turns_each_way': self.spin_turns, 'w': self.spin_w, 'fixes': int(len(F)),
+               'base_width_assumed': self.base_width}
+        out_dirs = {}
+        for d, name in ((1, 'ccw'), (-1, 'cw')):
+            G = F[F[:, 5] == d] if len(F) else F
+            if len(G) < 20:
+                log.warn(f'calibrate spin: {name}: only {len(G)} tag fixes, no fit')
+                continue
+            ty = np.unwrap(G[:, 3])                      # the tags' yaw, unwrapped
+            oy = np.unwrap(G[:, 4])                      # odometry's yaw at the same stamps
+            d_tag, d_odo = float(ty[-1] - ty[0]), float(oy[-1] - oy[0])
+            if abs(d_tag) < 1.0:
+                log.warn(f'calibrate spin: {name}: the tags saw only {math.degrees(d_tag):.0f} deg')
+                continue
+            out_dirs[name] = {
+                'turned_tags_deg': round(math.degrees(d_tag), 1),
+                'turned_odom_deg': round(math.degrees(d_odo), 1),
+                'odom_over_tags': round(d_odo / d_tag, 4),
+                'base_width_effective_m': round(self.base_width * d_odo / d_tag, 5),
+                'largest_fix_gap_deg': round(math.degrees(float(np.abs(np.diff(ty)).max())), 1),
+            }
+        res.update(out_dirs)
+        lines = [f'calibrate spin: {len(F)} fixes']
+        for name, v in out_dirs.items():
+            lines.append(f'  {name}: turned tags {v["turned_tags_deg"]:+.1f} deg, odometry '
+                         f'{v["turned_odom_deg"]:+.1f} deg -> base width {v["base_width_effective_m"]} m')
+        if out_dirs:
+            bw = [v['base_width_effective_m'] for v in out_dirs.values()]
+            res['base_width_effective_m'] = round(float(np.mean(bw)), 5)
+            lines.append(f'  effective wheel separation {res["base_width_effective_m"]:.5f} m '
+                         f'(assumed {self.base_width}; history in {self.history("spin")})')
+        log.info('\n'.join(lines))
+        self.cal_write(res)
+
+    def optical_tick(self, pose, c, now):
+        """settle -> sample (standing) -> pivot to the next heading -> settle ... -> report."""
+        if c['phase'] == 'pivot':
+            e = wrap(c['targets'][0] - pose[2])
+            if abs(e) < self.pivot_tol:
+                c['ok'] += 1
+                self.send(0.0, 0.0)
+                if c['ok'] >= 3:
+                    c['phase'], c['t'] = 'settle', now
+                return
+            c['ok'] = 0
+            w = max(min(self.pivot_kp * e, self.opt_w), -self.opt_w)
+            self.send(0.0, math.copysign(max(abs(w), self.pivot_w_min), w))
+            return
+        self.send(0.0, 0.0)
+        if c['phase'] == 'settle':
+            if now - c['t'] >= self.opt_settle:
+                c['phase'], c['t'], c['samples'] = 'sample', now, []
+            return
+        if now - c['t'] < self.opt_sample:               # sample: on_camera collects
+            return
+        S = np.array(c['samples']) if c['samples'] else np.zeros((0, 6))
+        target = c['targets'].pop(0)
+        if len(S) >= 3:
+            hd = math.atan2(np.sin(S[:, 5]).mean(), np.cos(S[:, 5]).mean())
+            c['stops'].append(list(S[:, :5].mean(axis=0)) + [hd, float(S[:, 2].std()), len(S)])
+        self.get_logger().info(
+            f'calibrate optical: heading {math.degrees(wrap(target)):+.0f} deg: {len(S)} camera poses'
+            + (f', height {S[:, 2].mean() * 1000:.1f} mm, tilt {math.degrees(S[:, 3].mean()):.2f} deg'
+               if len(S) else ' (too few tags seen here)'))
+        if c['targets']:
+            c['phase'], c['ok'] = 'pivot', 0
+            return
+        self.optical_report()
+        self.cal_done(pose, now)
+
+    def optical_report(self):
+        c, log = self.cal, self.get_logger()
+        P = np.array(c['stops']) if c['stops'] else np.zeros((0, 8))
+        res = {'kind': 'optical', 'time': datetime.datetime.now().isoformat(timespec='seconds'),
+               'headings_tried': 2 * self.opt_stops, 'headings_used': int(len(P))}
+        if len(P) < 4:
+            log.warn(f'calibrate optical: camera poses at only {len(P)} headings, no result')
+            self.cal_write(res)
+            return
+        # the camera goes round the pivot: p_i = c + R(heading_i) d, least squares in (cx, cy, dx, dy)
+        cs, sn = np.cos(P[:, 5]), np.sin(P[:, 5])
+        A = np.zeros((2 * len(P), 4))
+        A[0::2, 0], A[1::2, 1] = 1.0, 1.0
+        A[0::2, 2], A[0::2, 3] = cs, -sn
+        A[1::2, 2], A[1::2, 3] = sn, cs
+        b = np.empty(2 * len(P))
+        b[0::2], b[1::2] = P[:, 0], P[:, 1]
+        sol, *_ = np.linalg.lstsq(A, b, rcond=None)
+        circle_rms = float(np.sqrt(np.mean((A @ sol - b) ** 2)))
+        gaps = np.diff(np.sort(P[:, 5] % (2 * np.pi)))
+        largest_gap = max(float(gaps.max()) if len(gaps) else 0.0,
+                          float(2 * np.pi - (P[:, 5].max() - P[:, 5].min())))
+        z, tilt, roll = P[:, 2], P[:, 3], P[:, 4]
+        meas = {
+            'height_mm': round(float(z.mean()) * 1000, 1),
+            'height_spread_mm': round(float(z.std()) * 1000, 2),
+            'tilt_deg': round(math.degrees(float(tilt.mean())), 2),
+            'tilt_spread_deg': round(math.degrees(float(tilt.std())), 3),
+            'roll_deg': round(math.degrees(float(roll.mean())), 2),
+            'roll_spread_deg': round(math.degrees(float(roll.std())), 3),
+            'pivot_to_camera_mm': round(float(np.hypot(sol[2], sol[3])) * 1000, 1),
+            'circle_rms_mm': round(circle_rms * 1000, 2),
+            'pivot_x_m': round(float(sol[0]), 4), 'pivot_y_m': round(float(sol[1]), 4),
+            'largest_heading_gap_deg': round(math.degrees(largest_gap), 1),
+            'standing_noise_height_mm': round(float(P[:, 6].mean()) * 1000, 2),
+        }
+        lines = [f'calibrate optical: {len(P)}/{2 * self.opt_stops} headings, '
+                 f'{int(P[:, 7].sum())} camera poses']
+        if self.cam_mount is not None:
+            (tx, ty, tz), Rm = self.cam_mount
+            u_tilt, u_roll, u_head = cam_angles(Rm)
+            # the circle is in the camera's heading; turn it to base_footprint with the urdf's yaw
+            fw = float(math.cos(u_head) * sol[2] - math.sin(u_head) * sol[3])
+            lf = float(math.sin(u_head) * sol[2] + math.cos(u_head) * sol[3])
+            meas.update({'forward_mm': round(fw * 1000, 1), 'left_mm': round(lf * 1000, 1)})
+            urdf = {'forward_mm': round(tx * 1000, 1), 'left_mm': round(ty * 1000, 1),
+                    'height_mm': round(tz * 1000, 1), 'tilt_deg': round(math.degrees(u_tilt), 2),
+                    'roll_deg': round(math.degrees(u_roll), 2), 'yaw_deg': round(math.degrees(u_head), 2)}
+            diff = {k: round(float(meas[k] - urdf[k]), 2) for k in
+                    ('forward_mm', 'left_mm', 'height_mm', 'tilt_deg', 'roll_deg')}
+            res.update({'measured': meas, 'urdf': urdf, 'measured_minus_urdf': diff})
+            lines += [
+                '  camera mount       measured   urdf    measured - urdf',
+                f'  forward  (mm)    {meas["forward_mm"]:8.1f} {urdf["forward_mm"]:8.1f} {diff["forward_mm"]:+8.1f}',
+                f'  left     (mm)    {meas["left_mm"]:8.1f} {urdf["left_mm"]:8.1f} {diff["left_mm"]:+8.1f}',
+                f'  height   (mm)    {meas["height_mm"]:8.1f} {urdf["height_mm"]:8.1f} {diff["height_mm"]:+8.1f}',
+                f'  tilt down (deg)  {meas["tilt_deg"]:8.2f} {urdf["tilt_deg"]:8.2f} {diff["tilt_deg"]:+8.2f}',
+                f'  roll     (deg)   {meas["roll_deg"]:8.2f} {urdf["roll_deg"]:8.2f} {diff["roll_deg"]:+8.2f}',
+            ]
+        else:
+            res['measured'] = meas
+            lines.append('  no carpet_camera_mount (urdf) heard: measured only, '
+                         f'height {meas["height_mm"]} mm, tilt {meas["tilt_deg"]} deg, '
+                         f'roll {meas["roll_deg"]} deg, pivot to camera {meas["pivot_to_camera_mm"]} mm')
+        lines.append(
+            f'  spread over the headings: height {meas["height_spread_mm"]} mm, tilt '
+            f'{meas["tilt_spread_deg"]} deg, roll {meas["roll_spread_deg"]} deg; circle rms '
+            f'{meas["circle_rms_mm"]} mm, largest heading gap {meas["largest_heading_gap_deg"]} deg '
+            f'(history in {self.history("optical")})')
+        log.info('\n'.join(lines))
+        self.cal_write(res)
 
     def reverse(self):
         """Switch lanes (and so direction): brake, turn on the spot to face the other lane,
@@ -890,7 +1153,7 @@ class CarpetDriver(Node):
         if self.cal_deferred and (self.state == 'IDLE' or (
                 self.leg is not None and self.leg.kind == 'lane' and self.state in ('DRIVE', 'WAIT'))):
             self.cal_deferred = False
-            self.calibrate()
+            self.calibrate(self.cal_kind)
         if pose is not None:
             self.publish_pose(pose)
             self.publish_zone(pose)
@@ -1085,13 +1348,8 @@ class CarpetDriver(Node):
     def publish_map_odom(self):
         if self.tf_pub is None or self.T_mo is None or self.odom_stamp is None:
             return
-        t = TransformStamped()
-        t.header.stamp = Time(nanoseconds=int((self.odom_stamp + self.tf_future) * 1e9)).to_msg()
-        t.header.frame_id, t.child_frame_id = 'map', self.odom_frame
-        t.transform.translation.x, t.transform.translation.y = self.T_mo[0], self.T_mo[1]
-        t.transform.rotation.z = math.sin(self.T_mo[2] / 2)
-        t.transform.rotation.w = math.cos(self.T_mo[2] / 2)
-        self.tf_pub.sendTransform(t)
+        stamp = Time(nanoseconds=int((self.odom_stamp + self.tf_future) * 1e9)).to_msg()
+        self.tf_pub.sendTransform(map_odom_tf(self.T_mo, stamp, self.odom_frame))
 
     def publish_pose(self, pose):
         m = PoseStamped()

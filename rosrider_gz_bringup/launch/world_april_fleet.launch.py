@@ -127,7 +127,7 @@ def generate_launch_description():
                  [{'track_file': track, 'start_spot': spot, 'cmd_topic': 'cmd_vel',
                    'reverse': reverse,
                    'peers': ','.join(n for n, _, _ in ROBOTS if n != name),
-                   'calibrate_history': f'~/.ros/carpet_calibration_{name}.yaml'}]),
+                   'calibrate_history': f'~/.ros/calibrate_{{kind}}_{name}.yaml'}]),
         ]
 
     entities += [

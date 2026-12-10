@@ -1,3 +1,8 @@
+"""
+robot_april_ekf: for the REAL robot, run beside it (no gazebo, use_sim_time false):
+apriltag_localization and the odom + tags EKF of world_april_odom_optical
+(ekf_gazebo_odom_optical.yaml), and rviz. Localization only, no navigation.
+"""
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -58,18 +63,6 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_navigation = Node(
-        package='rosrider_gz_bringup',
-        executable='apriltag_navigation.py',
-        name='apriltag_navigation',
-        parameters=[
-            {'odom_topic': '/odometry/filtered_local'},
-            {'cmd_topic': '/cmd_vel_stack'},
-            {'use_sim_time': False}
-        ],
-        output='screen'
-    )
-
     rviz = Node(
         package='rviz2',
         executable='rviz2',
@@ -85,6 +78,5 @@ def generate_launch_description():
         ekf_node_local,
         ukf_node_local,
         apriltag_localization,
-        apriltag_navigation,
         rviz
     ])

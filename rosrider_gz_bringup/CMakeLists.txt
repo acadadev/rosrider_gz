@@ -41,17 +41,17 @@ install(PROGRAMS
 )
 
 install(PROGRAMS
-  scripts/apriltag_navigation.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(PROGRAMS
   scripts/carpet_localization.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
 install(PROGRAMS
   scripts/carpet_driver.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  scripts/carpet_fusion.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

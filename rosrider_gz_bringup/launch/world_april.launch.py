@@ -1,15 +1,30 @@
+"""
+world_april: PERFECT odometry. /odom and odom -> base_footprint are gazebo's true pose
+(world_odometry, world_pose: bridge/<robot>_gz_bridge.yaml). carpet_fusion on /odom.
+
+The four april worlds: the old AprilTag mat (world_april.sdf, 16 x 4 tags, 0.25 m apart,
+id = row * 16 + column), one robot ($ROBOT_MODEL, no namespace), joystick through
+twist_mux, the IMU bridged in all. Localization only, nothing drives. They differ only in
+the odometry under the localization:
+  world_april                    perfect: gazebo's true pose (no noise, no slip)
+  world_april_odom_optical       wheel encoders (slip), + tags
+  world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
+  world_april_odom_imu           wheel encoders + IMU in an EKF, no tags in the estimate
+Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose;
+carpet_fusion: /carpet_pose + odometry -> /carpet/fused_pose and map -> odom (the same
+fusion as carpet_driver.py on the loop). rviz: april.rviz.
+"""
 import os
 
 from ament_index_python.packages import get_package_share_directory
-
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess, RegisterEventHandler
-from launch.conditions import IfCondition, UnlessCondition
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, RegisterEventHandler
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessStart
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
-
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
 
 def generate_launch_description():
 
@@ -32,11 +47,10 @@ def generate_launch_description():
     robot_sdf_path = os.path.join(pkg_rosrider_gz_gazebo, 'worlds', f'robot_{ROBOT_MODEL}.sdf')
 
     gz_sim = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
-            launch_arguments={
-                'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
-            }.items(),
+        PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
+        launch_arguments={
+            'gz_args': f'-r {os.path.join(pkg_rosrider_gz_gazebo, "worlds", "world_april.sdf")}'
+        }.items(),
     )
 
     bridge = Node(
@@ -62,10 +76,7 @@ def generate_launch_description():
     )
 
     spawn_robot_after_bridge = RegisterEventHandler(
-        event_handler=OnProcessStart(
-            target_action=bridge,
-            on_start=[spawn_robot_cmd],
-        )
+        event_handler=OnProcessStart(target_action=bridge, on_start=[spawn_robot_cmd])
     )
 
     robot_state_publisher = Node(
@@ -81,20 +92,11 @@ def generate_launch_description():
         ]
     )
 
-    rviz = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2_world_april',
-        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april_localization.rviz')],
-        parameters=[{'use_sim_time': True}],
-        condition=IfCondition(LaunchConfiguration('launch_rviz'))
-    )
-
-    static_transform_publisher = Node(
+    camera_frame = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         arguments=['0', '0', '0', '0', '0', '0', 'camera_optical_frame', 'duckiebot/camera_optical_frame/robot_camera'],
-        name='static_transform_publisher',
+        name='camera_frame_publisher',
         output='screen'
     )
 
@@ -103,9 +105,7 @@ def generate_launch_description():
         executable='fix_p_matrix.py',
         name='fix_p_matrix',
         output='screen',
-        parameters=[
-            {'use_sim_time': True},
-        ]
+        parameters=[{'use_sim_time': True}]
     )
 
     rectify_node = Node(
@@ -113,9 +113,7 @@ def generate_launch_description():
         executable='rectify_node',
         name='rectify_node',
         output='screen',
-        parameters=[
-            {'use_sim_time': True}
-        ],
+        parameters=[{'use_sim_time': True}],
         remappings=[
             ('image', '/camera/image_raw'),
             ('camera_info', '/camera/camera_info'),
@@ -126,6 +124,7 @@ def generate_launch_description():
     apriltag_node = Node(
         package='apriltag_ros',
         executable='apriltag_node',
+        name='apriltag',
         remappings=[
             ('image_rect', '/image_rect'),
             ('camera_info', '/camera_info')
@@ -148,25 +147,26 @@ def generate_launch_description():
         output='screen'
     )
 
-    apriltag_localization = Node(
+    # the old mat: 16 x 4 tags, 0.25 m apart, black squares 0.12 m, tag 0 at the origin
+    carpet_localization = Node(
         package='rosrider_gz_bringup',
-        executable='apriltag_localization.py',
-        name='apriltag_localization',
-        parameters=[
-            {'use_sim_time': True},
-        ],
+        executable='carpet_localization.py',
+        name='carpet_localization',
+        parameters=[{
+            'nx': 16, 'ny': 4, 'pitch': 0.25, 'tag_size': 0.12,
+            'use_sim_time': True,
+        }],
         output='screen'
     )
 
-    apriltag_navigation = Node(
+    carpet_fusion = Node(
         package='rosrider_gz_bringup',
-        executable='apriltag_navigation.py',
-        name='apriltag_navigation',
-        parameters=[
-            {'optical_routing': True},
-            {'cmd_topic': '/cmd_vel_stack'},
-            {'use_sim_time': True}
-        ],
+        executable='carpet_fusion.py',
+        name='carpet_fusion',
+        parameters=[{
+            'odom_topic': 'odom',
+            'use_sim_time': True,
+        }],
         output='screen'
     )
 
@@ -193,9 +193,7 @@ def generate_launch_description():
             {'publish_stamped_twist': False},
             {'use_sim_time': True}
         ],
-        remappings=[
-            ('/cmd_vel', '/cmd_vel_joy')
-        ]
+        remappings=[('/cmd_vel', '/cmd_vel_joy')]
     )
 
     twist_mux_node = Node(
@@ -203,13 +201,17 @@ def generate_launch_description():
         executable='twist_mux',
         name='twist_mux',
         output='screen',
-        parameters=[
-            twist_mux_config,
-            {'use_sim_time': True}
-        ],
-        remappings=[
-            ('cmd_vel_out', 'cmd_vel')
-        ]
+        parameters=[twist_mux_config, {'use_sim_time': True}],
+        remappings=[('cmd_vel_out', 'cmd_vel')]
+    )
+
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2_world_april',
+        arguments=['-d', os.path.join(pkg_rosrider_gz_bringup, 'rviz', 'april.rviz')],
+        parameters=[{'use_sim_time': True}],
+        condition=IfCondition(LaunchConfiguration('launch_rviz'))
     )
 
     return LaunchDescription([
@@ -218,15 +220,15 @@ def generate_launch_description():
         bridge,
         spawn_robot_after_bridge,
         robot_state_publisher,
-        static_transform_publisher,
+        camera_frame,
         fix_p_matrix_node,
         rectify_node,
         apriltag_node,
         apriltag_overlay,
-        apriltag_localization,
-        apriltag_navigation,
+        carpet_localization,
+        carpet_fusion,
         joy_node,
         teleop_twist_joy_node,
         twist_mux_node,
-        rviz
+        rviz,
     ])
