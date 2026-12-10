@@ -4,19 +4,27 @@ Copyright (c) 2026 Acada Robotics and Can Altineller
 world_april_odom_imu_optical: wheel encoders (/odom_gz -> odom_covariance_injector ->
 /odom) and IMU (/imu/data_gz -> imu_covariance_injector -> /imu/data) in a local EKF
 (ekf_gazebo_odom_imu.yaml, use_ukf:=true for the UKF) -> /odometry/filtered_local and
-odom -> base_footprint (bridge/<robot>_gz_ekf_bridge.yaml). carpet_fusion on
+odom -> base_footprint (bridge/<robot>_gz_ekf_bridge.yaml). carpet_driver on
 /odometry/filtered_local.
 
 The april worlds: one robot ($ROBOT_MODEL, no namespace) on the 16 x 4 AprilTag mat
-(world_april.sdf: tags 0.25 m apart, id = row * 16 + column), driven with the joystick
-through twist_mux, the IMU bridged in all. They localize, nothing drives. They differ in
-the odometry under the tags:
+(world_april.sdf: tags 0.25 m apart, id = row * 16 + column), the IMU bridged in all,
+the robot parked on the mat's dock facing east. They differ in the odometry under the tags:
   world_april                    perfect: gazebo's true pose (no noise, no slip)
   world_april_odom_optical       wheel encoders (slip), + tags
   world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
-Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose;
-carpet_fusion: /carpet_pose + odometry -> /carpet/fused_pose and map -> odom (the same
-fusion as carpet_driver.py on the loop). rviz: april.rviz.
+Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose.
+carpet_driver.py, the same one as on the carpet loop, with the mat's track
+(rosrider_image/floor/mat_16x4_track.yaml: one clockwise lane round the edge cells, the
+dock on it by the top-left corner): /carpet_pose + odometry -> /carpet/fused_pose and
+map -> odom. Idle it only localizes (drive with the joystick through twist_mux); on
+/card/command, start drives the loop from the dock, dock drives round to it and stops,
+stop brakes; calibrate_trim / _spin / _optical from the dock. rviz: april.rviz, the
+map frame fixed (the mat), the lane, the route ahead, the fused pose, the tags' pose, the
+odometry, and gazebo's true pose to compare (ground_truth_map.py: /ground_truth/odom
+restamped in map -> /ground_truth/odom_map).
+
+  ros2 topic pub --once /card/command std_msgs/msg/String "{data: start}"
 '''
 import os
 
@@ -77,7 +85,9 @@ def generate_launch_description():
             '--reqtype', 'gz.msgs.EntityFactory',
             '--reptype', 'gz.msgs.Boolean',
             '--timeout', '5000',
-            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}"'
+            # parked on the mat's dock (spot 1, the lane's start), facing east along the lane
+            '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", '
+                     'pose: {position: {x: 0.25, y: -0.125, z: 0.0}}'
         ],
         output='screen'
     )
@@ -204,14 +214,37 @@ def generate_launch_description():
         output='screen'
     )
 
-    carpet_fusion = Node(
+    # localizes always; drives the mat's loop on /card/command (start, dock, stop, calibrate_*)
+    carpet_driver = Node(
         package='rosrider_gz_bringup',
-        executable='carpet_fusion.py',
-        name='carpet_fusion',
+        executable='carpet_driver.py',
+        name='carpet_driver',
         parameters=[{
+            'track_file': os.path.join(pkg_rosrider_image, 'floor', 'mat_16x4_track.yaml'),
             'odom_topic': 'odometry/filtered_local',
+            'start_spot': 1, 'calibrate_spot': 1,        # the dock, the lane's start
             'use_sim_time': True,
         }],
+        output='screen'
+    )
+
+    # gazebo's true pose on /ground_truth/odom, to compare in rviz (not used by anything)
+    ground_truth_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='ground_truth_bridge',
+        arguments=[f'/model/{ROBOT_MODEL}/world_odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry'],
+        remappings=[(f'/model/{ROBOT_MODEL}/world_odometry', '/ground_truth/odom')],
+        parameters=[{'use_sim_time': True}],
+        output='screen'
+    )
+
+    # the true pose restamped in map (gazebo stamps it odom, but it is the world = the mat)
+    ground_truth_map = Node(
+        package='rosrider_gz_bringup',
+        executable='ground_truth_map.py',
+        name='ground_truth_map',
+        parameters=[{'use_sim_time': True}],
         output='screen'
     )
 
@@ -276,7 +309,9 @@ def generate_launch_description():
         apriltag_node,
         apriltag_overlay,
         carpet_localization,
-        carpet_fusion,
+        carpet_driver,
+        ground_truth_map,
+        ground_truth_bridge,
         joy_node,
         teleop_twist_joy_node,
         twist_mux_node,

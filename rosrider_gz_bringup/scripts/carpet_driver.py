@@ -2,15 +2,19 @@
 '''
 Copyright (c) 2026 Acada Robotics and Can Altineller
 
-carpet_driver.py - drive the two-lane loop of the AprilTag carpet.
+carpet_driver.py - localize on an AprilTag floor and drive its loop: the carpet's two
+lanes (floor_21x11_track.yaml) or the mat's one (mat_16x4_track.yaml).
 
-Everything comes from the track file (rosrider_image/floor/make_floor.py --track):
-lanes, stop lines, zones and parking spots, in metres in the carpet frame. No image
+Everything comes from the track file (rosrider_image/floor/): lanes, stop lines, zones
+and parking spots, in metres in the floor's frame (map). The carpet's track comes from
+make_floor.py --track; the mat's is written by hand, one lane with the dock on it and
+no spur, junction, stop lines or zones (what a track leaves out, the driver does
+without: no second lane, no reverse; no junction, no junction rule). No image
 processing: the robot's pose is carpet_localization's /carpet_pose (from the apriltag
 detections only), carried between tag fixes by the wheel odometry on /odom: the Fusion
-class of carpet_fusion.py (the april worlds run that alone, as a node, without a driver).
+class of carpet_fusion.py. Idle, it only localizes: drive with the joystick and watch.
 
-Lanes (right-hand traffic): clockwise = inner lane, counterclockwise = outer lane.
+Carpet lanes (right-hand traffic): clockwise = inner lane, counterclockwise = outer lane.
 
   boot    parked on dock spot start_spot, nose north (to the spur): until the first tag
           fix that is taken as the pose
@@ -24,6 +28,9 @@ Lanes (right-hand traffic): clockwise = inner lane, counterclockwise = outer lan
             faces (clockwise -> inner, counterclockwise -> outer)
   on the loop: stop at the lane's stop line before the junction for stop_sec, go on.
   The blue speed traps are not used.
+  A dock spot on a lane (the mat's, a spot with lane and s): the robot is parked on the
+  lane facing along it (the spot's yaw_deg); start drives on round from there, dock
+  drives round to it and stops on it.
 
 Steering on a path: curvature feed-forward + heading and lateral feedback,
     w = v * (kappa(s + v * ff_preview_sec) - k_heading * e_heading - k_lateral * e_lateral)
@@ -32,16 +39,17 @@ linear_decel ahead of curves, stop lines and path ends. Turns on the spot: P on 
 
 Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
     start / stop (brake, then IDLE) / estop (zero at once, then IDLE)
-    calibrate_trim        to dock spot calibrate_spot (5), nose north; then calibrate_runs
-                          open-loop straight runs north (w = 0) up the spur to the top
-                          road, each fitted (curvature, heading, odometry vs tags);
+    calibrate_trim        to dock spot calibrate_spot (5), facing as parked there (north
+                          on the carpet, east on the mat); then calibrate_runs open-loop
+                          straight runs that way (w = 0): up the spur to the top road on
+                          the carpet, along the top lane on the mat, each fitted (curvature, heading, odometry vs tags);
                           back to the spot after each. Gives the trim change that
                           would make it run straight, and odometry's distance scale.
-    calibrate_spin        to the same spot, nose north; then turns on the spot,
+    calibrate_spin        to the same spot, facing as parked; then turns on the spot,
                           calibrate_spin_turns counterclockwise, then as many clockwise.
                           Tag fixes against wheel odometry give the effective wheel
                           separation (odometry's yaw / the tags' yaw x base_width).
-    calibrate_optical     to the same spot, nose north; then stands still at
+    calibrate_optical     to the same spot, facing as parked; then stands still at
                           2 x calibrate_optical_stops headings round the circle (pivoting
                           between them), each time taking the camera's own 6-DoF pose
                           from the tags (carpet_localization's carpet_camera_pose: PnP,
@@ -56,12 +64,15 @@ Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
   All three are output only: nothing is set on the robot, the urdf or any parameter. The
   results go to the log, to carpet/calibration (latched) and are appended to one history
   file per routine, calibrate_history with {kind} = trim, spin or optical
-  (~/.ros/calibrate_trim.yaml etc.); then the robot faces north on calibrate_spot again, idle.
+  (~/.ros/calibrate_trim.yaml etc.); then the robot is on calibrate_spot again, facing as
+  parked, idle.
     reverse               switch lanes and so direction: brake, turn to face the other
-                          lane, across, turn to its direction, go on round
-    dock / dock_N         leave the loop at the junction and park on spot N (default
-                          start_spot), nose north: the next time round, after the stop
-                          line, turn into the spur, down to the dock, onto the spot
+                          lane, across, turn to its direction, go on round (two lanes only)
+    dock / dock_N         park on spot N (default start_spot). Carpet: leave the loop at
+                          the junction, nose north: the next time round, after the stop
+                          line, turn into the spur, down to the dock, onto the spot. Mat:
+                          drive on round to the spot on the lane, stop there, turn to
+                          the spot's heading (out of the corner it may be a little off).
     speed_slow / speed_normal / speed_fast
   In IDLE nothing is published on cmd_vel (after a few zeros), so the joystick can drive.
   State (latched) on /program/state, the zone the robot is in (latched) on /carpet/zone,
@@ -83,6 +94,7 @@ Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
 
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: start}"
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: dock_3}"
+  ros2 topic pub --once /card/command std_msgs/msg/String "{data: dock}"
 '''
 import datetime
 import math
@@ -206,6 +218,7 @@ class Leg:
         self.s_start, self.stops = s_start, list(stops)   # stops: s on the path
         self.through = through          # path leg: run on into the next leg, no stop at the end
         self.exit_s = None              # lane leg: leave the lane here (unwrapped s), at speed
+        self.park_s = None              # lane leg: stop here (unwrapped s), the route's end
 
 
 class ZoneLock:
@@ -270,7 +283,7 @@ class CarpetDriver(Node):
         # where the robot is parked at boot: used as its pose if 'start' comes before any
         # tag fix (from a spot the camera sees no whole tag); 0 = always wait for a fix
         self.start_spot = p('start_spot', 1)
-        self.start_yaw = math.radians(p('start_yaw_deg', 90.0))    # parked nose north
+        self.start_yaw = math.radians(p('start_yaw_deg', 90.0))    # parked nose north (spots without yaw_deg)
         self.spot_radius = p('spot_radius_m', 0.12)
         self.join_radius = p('join_radius_m', 0.6)       # max distance to a lane to join it
         self.stop_sec = p('stop_sec', 2.0)
@@ -293,7 +306,7 @@ class CarpetDriver(Node):
         self.fix_reject_max = p('fix_reject_max', 5)     # ... unless this many come in a row
         self.lost_sec = p('lost_sec', 5.0)               # no tag fix while driving: stop
         self.hz = p('control_hz', 20.0)
-        # calibrate: open-loop straight run north from a dock spot, output only
+        # calibrate: open-loop straight runs from a dock spot, the way it faces; output only
         self.cal_spot = p('calibrate_spot', 5)
         self.cal_runs = p('calibrate_runs', 3)
         self.cal_v = p('calibrate_speed', 0.2)            # m/s, w = 0
@@ -326,7 +339,7 @@ class CarpetDriver(Node):
             self.track = yaml.safe_load(f)
         self.pitch = self.track['carpet']['pitch']
         self.lanes = {n: Path(v['segments'], cyclic=True) for n, v in self.track['lanes'].items()}
-        self.lane_stops = {n: [ln['s'] for ln in self.track['lines']
+        self.lane_stops = {n: [ln['s'] for ln in self.track.get('lines', [])
                                if ln['kind'] == 'stop' and ln['lane'] == n] for n in self.lanes}
 
         # pose: map (carpet) <- odom correction from tag fixes, odom from the wheels; the
@@ -381,12 +394,17 @@ class CarpetDriver(Node):
                 lambda m, peer=peer: self.peer_pose.__setitem__(
                     peer, (m.pose.position.x, m.pose.position.y, self.now())), 10)
         # the junction box, and the dock's corridor: the row of cells in front of the spots
-        (jx0, jy0), (jx1, jy1) = self.track['zones']['junction']
-        (dx0, _), (dx1, dy1) = self.track['zones']['dock']
-        spot_y = max(sp['centre'][1] for sp in self.track['parking_spots'])
-        self.junction = ZoneLock(self, 'junction', (jx0, jy0, jx1, jy1), latched)
-        self.corridor = ZoneLock(self, 'corridor', (dx0, spot_y + self.pitch / 2, dx1, dy1), latched)
-        self.locks = {'junction': self.junction, 'corridor': self.corridor}
+        # (the carpet's; a track without those zones has no locks)
+        zones = self.track.get('zones', {})
+        self.junction = self.corridor = None
+        if 'junction' in zones:
+            (jx0, jy0), (jx1, jy1) = zones['junction']
+            self.junction = ZoneLock(self, 'junction', (jx0, jy0, jx1, jy1), latched)
+        if 'dock' in zones:
+            (dx0, _), (dx1, dy1) = zones['dock']
+            spot_y = max(sp['centre'][1] for sp in self.track['parking_spots'])
+            self.corridor = ZoneLock(self, 'corridor', (dx0, spot_y + self.pitch / 2, dx1, dy1), latched)
+        self.locks = {n: lk for n, lk in (('junction', self.junction), ('corridor', self.corridor)) if lk}
         self.create_timer(1.0 / self.hz, self.tick)
         self.pending_start = start_enabled
         self.publish_state()
@@ -394,8 +412,9 @@ class CarpetDriver(Node):
             f'carpet_driver: {track_file}\n  lanes ' +
             ', '.join(f'{n} {v.length:.2f} m (stop at s {self.lane_stops[n]})'
                       for n, v in self.lanes.items()) +
-            f'\n  speed {self.speed_name}, starts '
-            f'{"counterclockwise (outer)" if self.reverse_start else "clockwise (inner)"}')
+            f'\n  speed {self.speed_name}' + (
+                f', starts {"counterclockwise (outer)" if self.reverse_start else "clockwise (inner)"}'
+                if len(self.lanes) > 1 else ''))
 
     # ---------------------------------------------------------------- pose
 
@@ -418,15 +437,19 @@ class CarpetDriver(Node):
         if self.T_mo is None and self.start_spot:
             self.assume_parked()
 
+    def spot_yaw(self, spot):
+        '''How a robot parked on spot faces: its yaw_deg, else start_yaw_deg (north).'''
+        return math.radians(spot['yaw_deg']) if 'yaw_deg' in spot else self.start_yaw
+
     def assume_parked(self):
         '''No tag fix yet (parked, the camera sees no whole tag): take the parked pose on
         start_spot. The first tag fixes correct it if the robot is somewhere else.'''
         spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.start_spot)
-        parked = (spot['centre'][0], spot['centre'][1], self.start_yaw)
+        parked = (spot['centre'][0], spot['centre'][1], self.spot_yaw(spot))
         self.fusion.set_pose(parked)
         self.last_fix = self.now()
         self.get_logger().info(f'no tag fix yet, taking the parked pose: spot {self.start_spot}, '
-                               f'heading {math.degrees(self.start_yaw):.0f} deg')
+                               f'heading {math.degrees(parked[2]):.0f} deg')
 
     def on_fix(self, msg):
         t = Time.from_msg(msg.header.stamp).nanoseconds * 1e-9
@@ -528,8 +551,8 @@ class CarpetDriver(Node):
         x, y, yaw = pose
         spots = self.track['parking_spots']
         spot = min(spots, key=lambda sp: math.hypot(x - sp['centre'][0], y - sp['centre'][1]))
-        if math.hypot(x - spot['centre'][0], y - spot['centre'][1]) < self.spot_radius:
-            return self.plan_dock_exit(spot)
+        if 'lane' not in spot and math.hypot(x - spot['centre'][0], y - spot['centre'][1]) < self.spot_radius:
+            return self.plan_dock_exit(spot)              # (a spot on a lane: join the lane)
         # on the loop: the lane that runs the way the robot faces
         best = None
         for name, path in self.lanes.items():
@@ -548,8 +571,8 @@ class CarpetDriver(Node):
     # ---------------------------------------------------------------- calibrate
 
     def calibrate(self, kind='trim'):
-        '''Go to spot calibrate_spot nose north (closed loop, so any trim will do), then
-        trim: calibrate_runs open-loop straight runs north, each fitted and reported,
+        '''Go to spot calibrate_spot, facing as parked there (closed loop, so any trim will
+        do), then trim: calibrate_runs open-loop straight runs that way, each fitted and reported,
         back to the spot after each; spin: turns on the spot, both ways; optical: stands
         at headings round the circle. Output only: nothing is set on the robot.'''
         if self.cal is not None or self.cal_pending or self.state == 'CALIBRATE':
@@ -575,7 +598,7 @@ class CarpetDriver(Node):
         at_spot = math.hypot(pose[0] - here['centre'][0], pose[1] - here['centre'][1]) < self.spot_radius
         if self.state == 'IDLE' and at_spot:
             legs = self.spot_to_spot(here, spot) if here['n'] != spot['n'] else \
-                [Leg('pivot', 'face north', yaw=math.pi / 2)]
+                [Leg('pivot', 'face as parked', yaw=self.spot_yaw(spot))]
             for leg in legs:
                 if leg.path is not None:
                     leg.path.speed_limits(self.v_max, self.a_lat, self.decel)
@@ -650,15 +673,16 @@ class CarpetDriver(Node):
                 c['start'] = pose
                 c['odom0'] = self.odom_hist[-1][1]
                 c['phase'], c['t'] = 'run', now
-                self.get_logger().info(f'calibrate trim: running north at {self.cal_v:.2f} m/s, w = 0')
+                self.get_logger().info(f'calibrate trim: running straight at {self.cal_v:.2f} m/s, w = 0')
             return
         x0, y0, h0 = c['start']
         e = -math.sin(h0) * (pose[0] - x0) + math.cos(h0) * (pose[1] - y0)
         od = self.odom_hist[-1][1]
         od_dist = math.hypot(od[0] - c['odom0'][0], od[1] - c['odom0'][1])
+        spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.cal_spot)
         if c['phase'] == 'run':
             why = None
-            if pose[1] >= self.cal_end_y:
+            if 'lane' not in spot and pose[1] >= self.cal_end_y:      # carpet: the top road
                 why = 'reached the end'
             elif od_dist >= self.cal_max_dist:
                 why = f'{self.cal_max_dist} m done (odometry)'
@@ -681,12 +705,12 @@ class CarpetDriver(Node):
             self.cal_report()
             self.cal = None
             self.cal_left -= 1
-            # back to the spot: turn south, straight down to it, turn round
-            spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.cal_spot)
+            # back to the spot: turn round, straight back to it, turn round again
             pb = np.array(spot['centre'], float)
-            legs = [Leg('pivot', 'face south', yaw=-math.pi / 2),
+            h = self.spot_yaw(spot)
+            legs = [Leg('pivot', 'face back', yaw=wrap(h + math.pi)),
                     Leg('path', 'back to the spot', path=Path([line(pose[:2], pb)], cyclic=False)),
-                    Leg('pivot', f'turn round: on spot {spot["n"]}', yaw=math.pi / 2)]
+                    Leg('pivot', f'turn round: on spot {spot["n"]}', yaw=h)]
             for leg in legs:
                 if leg.path is not None:
                     leg.path.speed_limits(self.v_max, self.a_lat, self.decel)
@@ -798,10 +822,11 @@ class CarpetDriver(Node):
             c['phase'], c['t'] = 'settle', now
 
     def cal_done(self, pose, now):
-        '''Calibration over: face north again (the route's end makes us idle).'''
+        '''Calibration over: face as parked again (the route's end makes us idle).'''
         self.cal = None
         self.last_fix = max(self.last_fix or 0.0, now - self.lost_sec / 2)
-        self.legs, self.leg, self.state = [Leg('pivot', 'face north', yaw=math.pi / 2)], None, 'DRIVE'
+        spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.cal_spot)
+        self.legs, self.leg, self.state = [Leg('pivot', 'face as parked', yaw=self.spot_yaw(spot))], None, 'DRIVE'
         self.next_leg(pose)
 
     def history(self, kind):
@@ -971,13 +996,16 @@ class CarpetDriver(Node):
         '''Switch lanes (and so direction): brake, turn on the spot to face the other lane,
         across to it, turn on the spot to its direction, go on round. Drops a pending dock.'''
         leg = self.leg
+        if len(self.lanes) < 2:
+            self.get_logger().warn('reverse: this track has one lane')
+            return
         if leg is None or leg.kind != 'lane' or self.state not in ('DRIVE', 'WAIT'):
             self.get_logger().warn('reverse: only while driving a lane')
             return
         if self.legs:
             self.get_logger().info('reverse: pending dock dropped')
         self.legs, leg.exit_s = [], None
-        if self.junction.state == 'wait':
+        if self.junction is not None and self.junction.state == 'wait':
             self.junction.set('free')                    # leaving the stop line the other way
         self.state = 'REVERSING'
         self.get_logger().info(f'reverse: braking, then over to the '
@@ -1003,8 +1031,9 @@ class CarpetDriver(Node):
         self.next_leg(pose)
 
     def dock(self, n):
-        '''Leave the loop at the junction into the spur and park on spot n, nose north
-        (from the lane being driven, or from IDLE on the loop).'''
+        '''Park on spot n (from the lane being driven, or from IDLE on the loop). A spot on
+        a lane: drive on round to it and stop there. Else leave the loop at the junction
+        into the spur and park on the spot, nose north.'''
         spot = next((sp for sp in self.track['parking_spots'] if sp['n'] == n), None)
         if spot is None:
             self.get_logger().warn(f'dock: no parking spot {n}')
@@ -1026,6 +1055,17 @@ class CarpetDriver(Node):
             self.get_logger().warn('dock: only from the loop lanes')
             return
         lane = lane_leg.name
+        if 'lane' in spot:
+            if spot['lane'] != lane:
+                self.get_logger().warn(f'dock: spot {n} is on the {spot["lane"]} lane, not {lane}')
+                return
+            park_s = float(spot['s'])
+            while park_s < lane_leg.s_u + 0.05:
+                park_s += lane_leg.path.length
+            lane_leg.park_s, lane_leg.exit_s = park_s, None
+            self.legs = [Leg('pivot', f'parked on spot {n}: face as parked', yaw=self.spot_yaw(spot))]
+            self.get_logger().info(f'dock: on round the {lane} lane to spot {n}')
+            return
         exit_s, legs = self.plan_dock_entry(lane, spot)
         L = lane_leg.path.length
         while exit_s < lane_leg.s_u + 0.05:
@@ -1180,9 +1220,9 @@ class CarpetDriver(Node):
             return
         if self.state == 'WAIT':
             if self.now() >= self.wait_until:
-                blocker = self.junction.blocker()
+                blocker = self.junction.blocker() if self.junction is not None else None
                 if blocker is None:
-                    if self.peers:
+                    if self.peers and self.junction is not None:
                         self.junction.set('go', self.now())
                     self.state = 'DRIVE'
                     self.publish_state()
@@ -1234,6 +1274,8 @@ class CarpetDriver(Node):
             leg.targets = [t for t in leg.targets if t < leg.exit_s]
         hold, kind = (leg.targets[0] - self.stop_offset, 'stop') if leg.targets else \
             ((path.length, 'end') if not path.cyclic and not leg.through else (None, None))
+        if leg.park_s is not None and (hold is None or leg.park_s < hold):
+            hold, kind = leg.park_s, 'end'               # parking on the lane: the route's end
         if not path.cyclic and leg.through and not leg.targets and leg.s_u >= path.length - 0.02:
             self.next_leg(pose)                          # on into the lane, at speed
             return
@@ -1252,7 +1294,7 @@ class CarpetDriver(Node):
                         if path.cyclic:
                             leg.targets.append(hold + self.stop_offset + path.length)
                         self.state, self.wait_until = 'WAIT', self.now() + self.stop_sec
-                        if self.peers:
+                        if self.peers and self.junction is not None:
                             self.junction.set('wait', self.now())
                         self.get_logger().info(f'stop line ({leg.name}): waiting {self.stop_sec} s')
                         self.publish_state()
@@ -1363,8 +1405,9 @@ class CarpetDriver(Node):
 
     def publish_zone(self, pose):
         zone = 'road'
-        for name in ('junction', 'spur', 'dock'):
-            (x0, y0), (x1, y1) = self.track['zones'][name]
+        zones = self.track.get('zones', {})
+        for name in (n for n in ('junction', 'spur', 'dock') if n in zones):
+            (x0, y0), (x1, y1) = zones[name]
             if x0 <= pose[0] <= x1 and y0 <= pose[1] <= y1:
                 zone = name
                 break

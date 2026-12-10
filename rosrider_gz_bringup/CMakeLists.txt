@@ -52,6 +52,7 @@ install(PROGRAMS
 
 install(PROGRAMS
   scripts/carpet_fusion.py
+  scripts/ground_truth_map.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
