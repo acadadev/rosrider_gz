@@ -11,7 +11,7 @@ the robot parked on the mat's dock facing east. They differ in the odometry unde
   world_april_odom_optical       wheel encoders (slip), + tags
   world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
 The localization and the loop are the robot's own launches, rosrider_image
-april_localization.launch.py and loop.launch.py (sim time, gazebo's camera_info and
+carpet_localization.launch.py and carpet_driver.launch.py (sim time, gazebo's camera_info and
 odometry): carpet_localization (the corners of all tags in view fitted together) ->
 /carpet_pose; carpet_driver, the same one as on the carpet loop, with the mat's track
 (rosrider_image/floor/mat_16x4_track.yaml: one clockwise lane round the edge cells, the
@@ -162,13 +162,13 @@ def generate_launch_description():
 
     # the robot's own launches (rosrider_image), the same files the duckiebot runs: the
     # mat's localization, and carpet_driver with the mat's track
-    april_localization = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'april_localization.launch.py')),
+    carpet_localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'carpet_localization.launch.py')),
         launch_arguments={'use_sim_time': 'true', 'camera_info_topic': '/camera_info'}.items(),
     )
 
-    loop = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'loop.launch.py')),
+    carpet_driver = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'carpet_driver.launch.py')),
         launch_arguments={'use_sim_time': 'true', 'odom_topic': '/odom'}.items(),
     )
 
@@ -247,8 +247,8 @@ def generate_launch_description():
         rectify_node,
         apriltag_node,
         apriltag_overlay,
-        april_localization,
-        loop,
+        carpet_localization,
+        carpet_driver,
         ground_truth_map,
         ground_truth_bridge,
         joy_node,
