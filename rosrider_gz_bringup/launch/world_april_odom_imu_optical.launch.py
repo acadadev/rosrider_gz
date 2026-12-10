@@ -1,21 +1,23 @@
-"""
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
 world_april_odom_imu_optical: wheel encoders (/odom_gz -> odom_covariance_injector ->
 /odom) and IMU (/imu/data_gz -> imu_covariance_injector -> /imu/data) in a local EKF
 (ekf_gazebo_odom_imu.yaml, use_ukf:=true for the UKF) -> /odometry/filtered_local and
 odom -> base_footprint (bridge/<robot>_gz_ekf_bridge.yaml). carpet_fusion on
 /odometry/filtered_local.
 
-The three april worlds, the tags always in: the old AprilTag mat (world_april.sdf, 16 x
-4 tags, 0.25 m apart, id = row * 16 + column), one robot ($ROBOT_MODEL, no namespace),
-joystick through twist_mux, the IMU bridged in all. Localization only, nothing drives.
-They differ only in the odometry under the localization:
+The april worlds: one robot ($ROBOT_MODEL, no namespace) on the 16 x 4 AprilTag mat
+(world_april.sdf: tags 0.25 m apart, id = row * 16 + column), driven with the joystick
+through twist_mux, the IMU bridged in all. They localize, nothing drives. They differ in
+the odometry under the tags:
   world_april                    perfect: gazebo's true pose (no noise, no slip)
   world_april_odom_optical       wheel encoders (slip), + tags
   world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
 Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose;
 carpet_fusion: /carpet_pose + odometry -> /carpet/fused_pose and map -> odom (the same
 fusion as carpet_driver.py on the loop). rviz: april.rviz.
-"""
+'''
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -190,7 +192,7 @@ def generate_launch_description():
         output='screen'
     )
 
-    # the old mat: 16 x 4 tags, 0.25 m apart, black squares 0.12 m, tag 0 at the origin
+    # the mat: 16 x 4 tags, 0.25 m apart, black squares 0.12 m, tag 0 at the origin
     carpet_localization = Node(
         package='rosrider_gz_bringup',
         executable='carpet_localization.py',

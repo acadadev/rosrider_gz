@@ -1,4 +1,7 @@
-"""Several robots on the carpet loop, each in its own namespace.
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
+Several robots on the carpet loop, each in its own namespace.
 
   ros2 launch rosrider_gz_bringup world_april_fleet.launch.py
 
@@ -17,7 +20,7 @@ robot in the junction at a time, see carpet_driver.py): each gets the others as 
 Shared: /clock, /tf and the carpet frame map. Every robot's frames carry its name
 (ottobot/odom, ottobot/base_footprint, ..., swanbot/odom, ...): its robot file sets the
 gazebo ones, robot_state_publisher the rest.
-"""
+'''
 
 import os
 
@@ -40,8 +43,8 @@ ROBOTS = [
 
 
 def ros_params(path):
-    """A ros__parameters yaml as a dict: it is keyed by node name, which would not match a
-    node in a namespace."""
+    '''A ros__parameters yaml as a dict: it is keyed by node name, which would not match a
+    node in a namespace.'''
     with open(path) as f:
         return next(iter(yaml.safe_load(f).values()))['ros__parameters']
 

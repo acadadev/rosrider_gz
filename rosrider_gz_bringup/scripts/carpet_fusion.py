@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
 carpet_fusion.py - the robot's pose on the carpet: tag fixes and odometry, fused.
 
 Localization only, nothing here drives. Input: carpet_localization's tag fixes
@@ -19,7 +21,7 @@ The class Fusion is that maths alone; carpet_driver.py uses it too (with its own
 commanded velocity for the push), so the loop and the fleet fuse the same way.
 
   ros2 run rosrider_gz_bringup carpet_fusion.py
-"""
+'''
 import collections
 import math
 
@@ -51,7 +53,7 @@ def inverse(a):
 
 
 class Fusion:
-    """map <- odom correction from tag fixes, odometry in between. Poses are (x, y, yaw)."""
+    '''map <- odom correction from tag fixes, odometry in between. Poses are (x, y, yaw).'''
 
     def __init__(self, alpha=0.5, reject_m=0.3, reject_max=5, history=200):
         self.alpha, self.reject_m, self.reject_max = alpha, reject_m, reject_max
@@ -63,7 +65,7 @@ class Fusion:
         self.odom_hist.append((t, pose))
 
     def odom_at(self, t):
-        """Odometry at time t, interpolated; the oldest or newest outside the history."""
+        '''Odometry at time t, interpolated; the oldest or newest outside the history.'''
         h = self.odom_hist
         if not h:
             return None
@@ -77,12 +79,12 @@ class Fusion:
         return h[-1][1]
 
     def set_pose(self, pose):
-        """Take pose as where the robot is now (e.g. parked, before any tag fix)."""
+        '''Take pose as where the robot is now (e.g. parked, before any tag fix).'''
         self.T_mo = compose(pose, inverse(self.odom_hist[-1][1]))
 
     def add_fix(self, t, fix):
-        """A tag fix (x, y, yaw) at time t. Returns (accepted, metres off, odometry at t);
-        (False, None, None) before any odometry."""
+        '''A tag fix (x, y, yaw) at time t. Returns (accepted, metres off, odometry at t);
+        (False, None, None) before any odometry.'''
         od = self.odom_at(t)
         if od is None:
             return False, None, None
@@ -101,7 +103,7 @@ class Fusion:
         return True, off, od
 
     def pose(self, now, v=0.0, w=0.0, max_push=0.2):
-        """Fused pose at time now: correction o latest odometry, pushed on by (v, w)."""
+        '''Fused pose at time now: correction o latest odometry, pushed on by (v, w).'''
         if self.T_mo is None or not self.odom_hist:
             return None
         t, od = self.odom_hist[-1]

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
 Robot pose on the printed AprilTag carpet (rosrider_image/floor/make_floor.py).
 
 The carpet is a grid of nx x ny cells of `pitch` m. The tag in cell (i, j) has id
@@ -22,7 +24,7 @@ optical frame, in `frame_id`) on `camera_pose_topic`, from the tag corners alone
 mount assumed; one tag is enough), and, latched, the
 mount it uses from TF (the urdf camera_joint, base_frame <- optical frame) on
 `camera_mount_topic`, to compare with. Nothing here uses the camera pose.
-"""
+'''
 
 import cv2
 import numpy as np
@@ -211,8 +213,8 @@ class CarpetLocalization(Node):
                                 f'rms {rms:.2f} px, {len(ids)} tags')
 
     def publish_camera_pose(self, stamp, pnp, W, U):
-        """The camera's 6-DoF pose from the corners alone: the better IPPE solution,
-        refined (Levenberg-Marquardt) on all corners."""
+        '''The camera's 6-DoF pose from the corners alone: the better IPPE solution,
+        refined (Levenberg-Marquardt) on all corners.'''
         ok, rvecs, tvecs, errs = pnp
         if not ok or not len(rvecs):
             return

@@ -1,4 +1,7 @@
-"""One robot (ROBOT_MODEL, the duckiebot) on the carpet loop, no namespace.
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
+One robot (ROBOT_MODEL, the duckiebot) on the carpet loop, no namespace.
 
   ros2 launch rosrider_gz_bringup world_april_loop.launch.py
 
@@ -6,7 +9,7 @@ The same chain as each robot of world_april_fleet.launch.py: bridge, odom covari
 injector, robot_state_publisher, fix_p_matrix, rectify, apriltag, carpet_localization and
 carpet_driver. Unlike the fleet it keeps the joystick: carpet_driver drives cmd_vel_stack
 through twist_mux, as on the real robot.
-"""
+'''
 import os
 
 from ament_index_python.packages import get_package_share_directory

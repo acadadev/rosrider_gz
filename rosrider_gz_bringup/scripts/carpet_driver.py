@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""
+'''
+Copyright (c) 2026 Acada Robotics and Can Altineller
+
 carpet_driver.py - drive the two-lane loop of the AprilTag carpet.
 
 Everything comes from the track file (rosrider_image/floor/make_floor.py --track):
@@ -81,7 +83,7 @@ Commands (std_msgs/String on /card/command, e.g. from card_commander.py):
 
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: start}"
   ros2 topic pub --once /card/command std_msgs/msg/String "{data: dock_3}"
-"""
+'''
 import datetime
 import math
 import os
@@ -110,8 +112,8 @@ def quat_R(q):
 
 
 def cam_angles(Rm):
-    """Optical frame (z along the axis, x right, y down) in a level frame -> tilt (down
-    from horizontal), roll (about the axis) and heading (of the axis), radians."""
+    '''Optical frame (z along the axis, x right, y down) in a level frame -> tilt (down
+    from horizontal), roll (about the axis) and heading (of the axis), radians.'''
     ax = Rm[:, 2]
     return (math.asin(max(-1.0, min(1.0, -ax[2]))), math.atan2(-Rm[2, 0], -Rm[2, 1]),
             math.atan2(ax[1], ax[0]))
@@ -122,7 +124,7 @@ def line(a, b):
 
 
 def turn(p, heading, radius, angle):
-    """Arc from p, heading (rad), turning angle (rad, + = left) on radius."""
+    '''Arc from p, heading (rad), turning angle (rad, + = left) on radius.'''
     side = 1.0 if angle > 0 else -1.0
     c = np.array(p) + radius * side * np.array([-math.sin(heading), math.cos(heading)])
     a0 = math.atan2(p[1] - c[1], p[0] - c[0])
@@ -132,7 +134,7 @@ def turn(p, heading, radius, angle):
 
 
 def seg_points(g, t):
-    """Points of a segment at fractions t: (xy, yaw, kappa, length)."""
+    '''Points of a segment at fractions t: (xy, yaw, kappa, length).'''
     if g['type'] == 'line':
         a, b = np.array(g['start'], float), np.array(g['end'], float)
         return (a + t[:, None] * (b - a), np.full(len(t), math.atan2(*(b - a)[::-1])),
@@ -145,7 +147,7 @@ def seg_points(g, t):
 
 
 class Path:
-    """Segments (track file format) sampled every ds: s, x, y, yaw, kappa."""
+    '''Segments (track file format) sampled every ds: s, x, y, yaw, kappa.'''
 
     def __init__(self, segs, cyclic, ds=0.005):
         s, xy, yaw, k = [], [], [], []
@@ -189,7 +191,7 @@ class Path:
         return i, math.sqrt(float(d.min()))
 
     def speed_limits(self, v_max, a_lat, decel):
-        """Per sample: v_max, capped in curves, braking at decel before them."""
+        '''Per sample: v_max, capped in curves, braking at decel before them.'''
         v = np.minimum(v_max, np.sqrt(a_lat / np.maximum(np.abs(self.k), 1e-6)))
         step = 2 * decel * self.ds
         for _ in range(2 if self.cyclic else 1):
@@ -207,10 +209,10 @@ class Leg:
 
 
 class ZoneLock:
-    """One robot at a time in a box on the carpet, agreed among the peers. On
+    '''One robot at a time in a box on the carpet, agreed among the peers. On
     carpet/<name> (latched) each robot says free, wait <t> (waiting to go in since t) or
     go <t> (going in / in it since t). A robot may go in when no peer is in the box (by
-    its fused pose), going in, or waiting longer; it is free again once out of the box."""
+    its fused pose), going in, or waiting longer; it is free again once out of the box.'''
 
     def __init__(self, node, name, box, latched):
         self.node, self.name, self.box = node, name, box
@@ -234,7 +236,7 @@ class ZoneLock:
         self.pub.publish(String(data=state if state == 'free' else f'{state} {t:.3f}'))
 
     def blocker(self):
-        """Why we may not go in yet, or None."""
+        '''Why we may not go in yet, or None.'''
         node = self.node
         now = node.now()
         for peer in node.peers:
@@ -249,7 +251,7 @@ class ZoneLock:
         return None
 
     def update(self, pose):
-        """Going in: free once out of the box again (or if we never got into it)."""
+        '''Going in: free once out of the box again (or if we never got into it).'''
         if self.state != 'go':
             return
         if self.contains(pose[0], pose[1], self.node.j_margin):
@@ -417,8 +419,8 @@ class CarpetDriver(Node):
             self.assume_parked()
 
     def assume_parked(self):
-        """No tag fix yet (parked, the camera sees no whole tag): take the parked pose on
-        start_spot. The first tag fixes correct it if the robot is somewhere else."""
+        '''No tag fix yet (parked, the camera sees no whole tag): take the parked pose on
+        start_spot. The first tag fixes correct it if the robot is somewhere else.'''
         spot = next(sp for sp in self.track['parking_spots'] if sp['n'] == self.start_spot)
         parked = (spot['centre'][0], spot['centre'][1], self.start_yaw)
         self.fusion.set_pose(parked)
@@ -464,7 +466,7 @@ class CarpetDriver(Node):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def pose(self):
-        """Fused pose now: correction o latest odom, pushed on by the last command."""
+        '''Fused pose now: correction o latest odom, pushed on by the last command.'''
         return self.fusion.pose(self.now(), *self.cmd)
 
     # ---------------------------------------------------------------- commands
@@ -546,10 +548,10 @@ class CarpetDriver(Node):
     # ---------------------------------------------------------------- calibrate
 
     def calibrate(self, kind='trim'):
-        """Go to spot calibrate_spot nose north (closed loop, so any trim will do), then
+        '''Go to spot calibrate_spot nose north (closed loop, so any trim will do), then
         trim: calibrate_runs open-loop straight runs north, each fitted and reported,
         back to the spot after each; spin: turns on the spot, both ways; optical: stands
-        at headings round the circle. Output only: nothing is set on the robot."""
+        at headings round the circle. Output only: nothing is set on the robot.'''
         if self.cal is not None or self.cal_pending or self.state == 'CALIBRATE':
             self.get_logger().warn('calibrate: already calibrating')
             return
@@ -591,7 +593,7 @@ class CarpetDriver(Node):
             self.cal_pending = False
 
     def spot_to_spot(self, a, b):
-        """Parked on spot a nose north -> spot b, nose north (via the corridor north of the spots)."""
+        '''Parked on spot a nose north -> spot b, nose north (via the corridor north of the spots).'''
         pa, pb = np.array(a['centre'], float), np.array(b['centre'], float)
         ca, cb = pa + [0.0, self.pitch], pb + [0.0, self.pitch]
         along = 0.0 if pb[0] > pa[0] else math.pi
@@ -758,8 +760,8 @@ class CarpetDriver(Node):
         self.cal_pub.publish(String(data=yaml.safe_dump(out, sort_keys=False)))
 
     def spin_tick(self, pose, c, now, dt):
-        """settle -> spin counterclockwise spin_turns -> brake -> settle -> the same
-        clockwise -> report, face north, done."""
+        '''settle -> spin counterclockwise spin_turns -> brake -> settle -> the same
+        clockwise -> report, face north, done.'''
         yaw = self.odom_hist[-1][1][2]
         if c['yaw_last'] is not None:
             c['acc'] += wrap(yaw - c['yaw_last'])        # odometry's turn, unwrapped
@@ -796,7 +798,7 @@ class CarpetDriver(Node):
             c['phase'], c['t'] = 'settle', now
 
     def cal_done(self, pose, now):
-        """Calibration over: face north again (the route's end makes us idle)."""
+        '''Calibration over: face north again (the route's end makes us idle).'''
         self.cal = None
         self.last_fix = max(self.last_fix or 0.0, now - self.lost_sec / 2)
         self.legs, self.leg, self.state = [Leg('pivot', 'face north', yaw=math.pi / 2)], None, 'DRIVE'
@@ -806,7 +808,7 @@ class CarpetDriver(Node):
         return os.path.expanduser(self.cal_history.replace('{kind}', kind))
 
     def cal_append(self, res):
-        """Append one result to its routine's history file."""
+        '''Append one result to its routine's history file.'''
         path = self.history(res['kind'])
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -858,7 +860,7 @@ class CarpetDriver(Node):
         self.cal_write(res)
 
     def optical_tick(self, pose, c, now):
-        """settle -> sample (standing) -> pivot to the next heading -> settle ... -> report."""
+        '''settle -> sample (standing) -> pivot to the next heading -> settle ... -> report.'''
         if c['phase'] == 'pivot':
             e = wrap(c['targets'][0] - pose[2])
             if abs(e) < self.pivot_tol:
@@ -966,8 +968,8 @@ class CarpetDriver(Node):
         self.cal_write(res)
 
     def reverse(self):
-        """Switch lanes (and so direction): brake, turn on the spot to face the other lane,
-        across to it, turn on the spot to its direction, go on round. Drops a pending dock."""
+        '''Switch lanes (and so direction): brake, turn on the spot to face the other lane,
+        across to it, turn on the spot to its direction, go on round. Drops a pending dock.'''
         leg = self.leg
         if leg is None or leg.kind != 'lane' or self.state not in ('DRIVE', 'WAIT'):
             self.get_logger().warn('reverse: only while driving a lane')
@@ -1001,8 +1003,8 @@ class CarpetDriver(Node):
         self.next_leg(pose)
 
     def dock(self, n):
-        """Leave the loop at the junction into the spur and park on spot n, nose north
-        (from the lane being driven, or from IDLE on the loop)."""
+        '''Leave the loop at the junction into the spur and park on spot n, nose north
+        (from the lane being driven, or from IDLE on the loop).'''
         spot = next((sp for sp in self.track['parking_spots'] if sp['n'] == n), None)
         if spot is None:
             self.get_logger().warn(f'dock: no parking spot {n}')
@@ -1036,10 +1038,10 @@ class CarpetDriver(Node):
         self.get_logger().info(f'dock: leaving the {lane} lane at the junction for spot {n}')
 
     def plan_dock_entry(self, lane, spot):
-        """From the lane into the spur's entry lane (inner: right turn, outer: left turn,
+        '''From the lane into the spur's entry lane (inner: right turn, outer: left turn,
         across the inner lane), down to the dock's corridor (one cell north of the spots),
         along it, then forward onto the spot and turn round: parked nose north.
-        Returns (s on the lane where the turn starts, legs)."""
+        Returns (s on the lane where the turn starts, legs).'''
         tr = self.track
         x_in, y_mouth = tr['spur_lanes']['spur_in']['line'][0]
         top = max((g for g in tr['lanes'][lane]['segments'] if g['type'] == 'line' and
@@ -1079,9 +1081,9 @@ class CarpetDriver(Node):
         return Leg('lane', name, path=self.lanes[name], s_start=s_start, stops=self.lane_stops[name])
 
     def plan_dock_exit(self, spot):
-        """Spot (parked nose north): one cell forward, turn on the spot towards the spur,
+        '''Spot (parked nose north): one cell forward, turn on the spot towards the spur,
         along to the spur's exit lane, turn north on the spot, up to the spur stop line,
-        stop, join the lane with a quarter turn."""
+        stop, join the lane with a quarter turn.'''
         tr = self.track
         p0 = np.array(spot['centre'], float)
         p1 = p0 + [0.0, self.pitch]
@@ -1284,8 +1286,8 @@ class CarpetDriver(Node):
         self.cmd_pub.publish(t)
 
     def gap_ahead(self, path, i):
-        """The nearest peer on our path ahead of sample i: (name, metres along the path),
-        or None."""
+        '''The nearest peer on our path ahead of sample i: (name, metres along the path),
+        or None.'''
         best, now = None, self.now()
         for peer, (px, py, t) in self.peer_pose.items():
             if now - t > 1.0:
@@ -1336,7 +1338,7 @@ class CarpetDriver(Node):
         return m
 
     def publish_route(self):
-        """The paths still ahead (the current leg and the queued ones), as one Path."""
+        '''The paths still ahead (the current leg and the queued ones), as one Path.'''
         m = PathMsg()
         m.header.frame_id = 'map'
         m.header.stamp = self.get_clock().now().to_msg()
