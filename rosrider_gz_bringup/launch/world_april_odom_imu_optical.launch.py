@@ -13,8 +13,10 @@ the robot parked on the mat's dock facing east. They differ in the odometry unde
   world_april                    perfect: gazebo's true pose (no noise, no slip)
   world_april_odom_optical       wheel encoders (slip), + tags
   world_april_odom_imu_optical   wheel encoders + IMU in an EKF, + tags
-Tags: carpet_localization (the corners of all tags in view fitted together) -> /carpet_pose.
-carpet_driver.py, the same one as on the carpet loop, with the mat's track
+The localization and the loop are the robot's own launches, rosrider_image
+april_localization.launch.py and loop.launch.py (sim time, gazebo's camera_info and
+odometry): carpet_localization (the corners of all tags in view fitted together) ->
+/carpet_pose; carpet_driver, the same one as on the carpet loop, with the mat's track
 (rosrider_image/floor/mat_16x4_track.yaml: one clockwise lane round the edge cells, the
 dock on it by the top-left corner): /carpet_pose + odometry -> /carpet/fused_pose and
 map -> odom. Idle it only localizes (drive with the joystick through twist_mux); on
@@ -202,30 +204,16 @@ def generate_launch_description():
         output='screen'
     )
 
-    # the mat: 16 x 4 tags, 0.25 m apart, black squares 0.12 m, tag 0 at the origin
-    carpet_localization = Node(
-        package='rosrider_image',
-        executable='carpet_localization.py',
-        name='carpet_localization',
-        parameters=[{
-            'nx': 16, 'ny': 4, 'pitch': 0.25, 'tag_size': 0.12,
-            'use_sim_time': True,
-        }],
-        output='screen'
+    # the robot's own launches (rosrider_image), the same files the duckiebot runs: the
+    # mat's localization, and carpet_driver with the mat's track
+    april_localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'april_localization.launch.py')),
+        launch_arguments={'use_sim_time': 'true', 'camera_info_topic': '/camera_info'}.items(),
     )
 
-    # localizes always; drives the mat's loop on /card/command (start, dock, stop, calibrate_*)
-    carpet_driver = Node(
-        package='rosrider_image',
-        executable='carpet_driver.py',
-        name='carpet_driver',
-        parameters=[{
-            'track_file': os.path.join(pkg_rosrider_image, 'floor', 'mat_16x4_track.yaml'),
-            'odom_topic': 'odometry/filtered_local',
-            'start_spot': 1, 'calibrate_spot': 1,        # the dock, the lane's start
-            'use_sim_time': True,
-        }],
-        output='screen'
+    loop = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(pkg_rosrider_image, 'launch', 'loop.launch.py')),
+        launch_arguments={'use_sim_time': 'true', 'odom_topic': '/odometry/filtered_local'}.items(),
     )
 
     # gazebo's true pose on /ground_truth/odom, to compare in rviz (not used by anything)
@@ -308,8 +296,8 @@ def generate_launch_description():
         rectify_node,
         apriltag_node,
         apriltag_overlay,
-        carpet_localization,
-        carpet_driver,
+        april_localization,
+        loop,
         ground_truth_map,
         ground_truth_bridge,
         joy_node,
