@@ -87,7 +87,7 @@ def generate_launch_description():
             '--reqtype', 'gz.msgs.EntityFactory',
             '--reptype', 'gz.msgs.Boolean',
             '--timeout', '5000',
-            # parked on the mat's dock (spot 1, the lane's start), facing east along the lane
+            # parked on the mat's dock (spot 0, the lane's start), facing east along the lane
             '--req', f'sdf_filename: "{robot_sdf_path}", name: "{ROBOT_MODEL}", '
                      'pose: {position: {x: 0.25, y: -0.125, z: 0.0}}'
         ],
