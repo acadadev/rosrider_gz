@@ -21,6 +21,27 @@ colcon build
 source install/setup.bash
 ```
 
+### ⚠️ Keep the simulation off your robots' domain
+
+A simulation joins the ROS graph like any robot. If a real robot is on the
+same network with the same `ROS_DOMAIN_ID` (the default is 0), the two
+share every topic: a `start` on `/card/command` or the simulation's
+`cmd_vel` can drive the real robot, its `/odom` and `/tf` reach the
+simulated nodes, and RViz reports `TF_OLD_DATA` because the robot's clock and
+the simulation's clock disagree.
+
+Give the simulation its own domain, visible only on this computer, and its
+own Gazebo partition. Run this in **every** terminal you use for it, before
+the launch and before sending commands:
+
+```commandline
+export ROS_DOMAIN_ID=42 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST GZ_PARTITION=sim
+```
+
+Pick a domain no robot uses. A terminal without this line, for example a new
+tab, is on the robots' domain: a command sent from it never reaches the
+simulation, and may reach a real robot instead.
+
 The `rosrider_gz` packages provide the following **simulation environments:**
 
 ### 📏 Absolute Odometry and TF
