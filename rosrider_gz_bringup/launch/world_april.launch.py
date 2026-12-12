@@ -18,7 +18,7 @@ odometry): carpet_localization (the corners of all tags in view fitted together)
 dock on it by the top-left corner): /carpet_pose + odometry -> /carpet/fused_pose and
 map -> odom. Idle it only localizes (drive with the joystick through twist_mux); on
 /card/command, start drives the loop from the dock, dock drives round to it and stops,
-stop brakes; calibrate_trim / _spin from the dock. rviz: april.rviz, the
+stop brakes; no calibrate_trim / _spin here (they need rosrider_node). rviz: april.rviz, the
 map frame fixed (the mat), the lane, the route ahead, the fused pose, the tags' pose, the
 odometry, and gazebo's true pose to compare (ground_truth_map.py: /ground_truth/odom
 restamped in map -> /ground_truth/odom_map).
