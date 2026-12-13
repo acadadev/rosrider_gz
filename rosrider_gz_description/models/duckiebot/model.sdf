@@ -285,7 +285,7 @@
       <child>imu_link</child>
     </joint>
     <include merge="true">
-      <uri>package://rosrider_gz_description/models/imu_link</uri>
+      <uri>package://rosrider_gz_description/models/fximu2_imu_link</uri>   <!-- 50 Hz, as the robot -->
       <pose relative_to="base_link">0 0 0.0739 0 0 0</pose>
     </include>
 

@@ -12,7 +12,7 @@
 
       <frame_id>odom</frame_id>
       <child_frame_id>base_footprint</child_frame_id>
-      <odom_publish_frequency>10</odom_publish_frequency>   <!-- as the robot: rosrider UPDATE_RATE 10 -->
+      <odom_publish_frequency>32</odom_publish_frequency>   <!-- as the robot: rosrider UPDATE_RATE 32 -->
 
       <left_joint>wheel_left_joint</left_joint>
       <right_joint>wheel_right_joint</right_joint>
@@ -22,14 +22,16 @@
       <max_linear_acceleration>1.0</max_linear_acceleration>
       <min_linear_acceleration>-1.0</min_linear_acceleration>
 
-      <max_angular_acceleration>2.0</max_angular_acceleration>
-      <min_angular_acceleration>-2.0</min_angular_acceleration>
+      <!-- as the robot: on the mat's corners its gyro gets to about 2 rad/s within 0.1 s -->
+      <max_angular_acceleration>20.0</max_angular_acceleration>
+      <min_angular_acceleration>-20.0</min_angular_acceleration>
 
       <max_linear_velocity>0.5</max_linear_velocity>
       <min_linear_velocity>-0.5</min_linear_velocity>
 
-      <max_angular_velocity>1.57</max_angular_velocity>
-      <min_angular_velocity>-1.57</min_angular_velocity>
+      <!-- carpet_driver's w_max (the mat's corners take 2.4 rad/s at 0.3 m/s) -->
+      <max_angular_velocity>4.0</max_angular_velocity>
+      <min_angular_velocity>-4.0</min_angular_velocity>
 
       <tf_topic>model/duckiebot/encoder_pose</tf_topic>
       <odom_topic>model/duckiebot/encoder_odometry</odom_topic>
