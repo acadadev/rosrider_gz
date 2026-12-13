@@ -26,7 +26,7 @@
           </visual>
           <sensor name="imu_link_sensor" type="imu">
             <always_on>1</always_on>
-            <update_rate>50</update_rate>   <!-- as the robot: the FXIMU2 on duckiebot, /imu/data 50 Hz -->
+            <update_rate>25</update_rate>   <!-- as the robot: the FXIMU2 on duckiebot, /imu/data 25 Hz -->
             <visualize>true</visualize>
             <topic>/imu</topic>
             <gz_frame_id>imu_link</gz_frame_id>
