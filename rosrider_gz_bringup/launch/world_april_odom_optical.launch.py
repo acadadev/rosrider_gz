@@ -16,8 +16,8 @@ The localization and the loop are the robot's own launches, rosrider_image
 carpet_localization.launch.py and carpet_driver.launch.py (sim time, gazebo's camera_info and
 odometry): carpet_localization (the corners of all tags in view fitted together) ->
 /carpet_pose; carpet_driver, the same one as on the carpet loop, with the mat's track
-(rosrider_image/floor/mat_16x4_track.yaml: one clockwise lane round the edge cells, the
-dock on it by the top-left corner): /carpet_pose + odometry -> /carpet/fused_pose and
+(rosrider_image/floor/mat_16x4_stadium.yaml: one clockwise lane, two straights and two
+half circles, the dock beside it by the top-left corner): /carpet_pose + odometry -> /carpet/fused_pose and
 map -> odom. Idle it only localizes (drive with the joystick through twist_mux); on
 /card/command, start drives the loop from the dock, dock drives round to it and stops,
 stop brakes; calibrate_trim / _spin / _optical from the dock. rviz: april.rviz, the
